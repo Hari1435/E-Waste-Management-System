@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-neutral-50 font-sans antialiased;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-800 hover:bg-primary-900 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary-700 hover:bg-secondary-800 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2;
+  }
+  
+  .btn-accent {
+    @apply bg-accent-600 hover:bg-accent-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2;
+  }
+  
+  .btn-outline {
+    @apply bg-white hover:bg-neutral-50 text-primary-800 font-semibold py-3 px-6 rounded-lg border-2 border-primary-800 hover:border-primary-900 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 bg-white shadow-sm hover:shadow-md focus:shadow-md;
+  }
+  
+  .card {
+    @apply bg-white rounded-xl shadow-xl border border-neutral-200 p-8 transition-all duration-200 hover:shadow-2xl backdrop-blur-sm;
+  }
+  
+  .card-interactive {
+    @apply bg-white rounded-lg shadow-md border border-neutral-200 p-6 transition-all duration-200 hover:shadow-lg hover:border-accent-300 cursor-pointer;
+  }
+  
+  .header-bg {
+    @apply bg-white border-b border-neutral-200;
+  }
+  
+  .section-bg {
+    @apply bg-neutral-50;
+  }
+  
+  .text-primary {
+    @apply text-primary-800;
+  }
+  
+  .text-secondary {
+    @apply text-secondary-700;
+  }
+  
+  .text-accent {
+    @apply text-accent-600;
+  }
+  
+  .text-muted {
+    @apply text-neutral-600;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideInUp 0.6s ease-out;
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.6s ease-out;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.6s ease-out;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-neutral-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-neutral-400 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-neutral-500;
+}
+
+/* Auth page backgrounds */
+.auth-bg {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(46, 125, 50, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(21, 101, 192, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255, 213, 79, 0.05) 0%, transparent 50%);
+}
+
+.auth-card {
+  @apply bg-neutral-50/95 backdrop-blur-md border border-white/20 shadow-2xl;
+}
+
+/* Status badges */
+.status-pending {
+  @apply bg-accent-50 text-accent-800 border border-accent-200 px-3 py-1 rounded-full text-sm font-medium;
+}
+
+.status-approved {
+  @apply bg-primary-50 text-primary-800 border border-primary-200 px-3 py-1 rounded-full text-sm font-medium;
+}
+
+.status-rejected {
+  @apply bg-red-50 text-red-800 border border-red-200 px-3 py-1 rounded-full text-sm font-medium;
+}
+
+.status-completed {
+  @apply bg-secondary-50 text-secondary-800 border border-secondary-200 px-3 py-1 rounded-full text-sm font-medium;
+}
