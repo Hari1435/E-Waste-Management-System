@@ -5,6 +5,7 @@ import com.example.E_Waste.Management.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface EWasteRequestRepository extends JpaRepository<EWasteRequest, Long> {
+public interface EWasteRequestRepository extends JpaRepository<EWasteRequest, Long>, JpaSpecificationExecutor<EWasteRequest> {
     
     List<EWasteRequest> findByUserOrderByCreatedAtDesc(User user);
     
@@ -41,4 +42,8 @@ public interface EWasteRequestRepository extends JpaRepository<EWasteRequest, Lo
     
     @Query("SELECT r FROM EWasteRequest r WHERE r.user = :user AND r.createdAt BETWEEN :startDate AND :endDate ORDER BY r.createdAt DESC")
     List<EWasteRequest> findByUserAndCreatedAtBetween(@Param("user") User user, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+    
+    List<EWasteRequest> findByPickupPersonnelContainingIgnoreCaseOrderByScheduledDateAsc(String pickupPersonnel);
+    
+    List<EWasteRequest> findByPickupPersonEmailOrderByScheduledDateAsc(String pickupPersonEmail);
 }

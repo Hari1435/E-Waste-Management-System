@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Approved</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+        .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+        .status-badge { background: #10b981; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin: 10px 0; }
+        .details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10b981; }
+        .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
+        .btn { background: #10b981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Request Approved!</h1>
+        <p>Your e-waste pickup request has been approved</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear <strong th:text="${userName}">User</strong>,</p>
+        
+        <p>Great news! Your e-waste pickup request has been <span class="status-badge">APPROVED</span> by our admin team.</p>
+        
+        <div class="details">
+            <h3>Request Details:</h3>
+            <p><strong>Request ID:</strong> #<span th:text="${requestId}">123</span></p>
+            <p><strong>Device:</strong> <span th:text="${deviceType}">Laptop</span> - <span th:text="${brand}">Dell</span> <span th:text="${model}">Inspiron</span></p>
+            <p><strong>Status:</strong> <span th:text="${status}">APPROVED</span></p>
+            <p th:if="${adminNotes}" th:text="'Admin Notes: ' + ${adminNotes}"></p>
+        </div>
+        
+        <p>Our team will contact you soon to schedule the pickup. You can also check your dashboard for updates.</p>
+        
+        <a href="http://localhost:5173/dashboard" class="btn">View Dashboard</a>
+        
+        <p>Thank you for choosing our e-waste management service!</p>
+    </div>
+    
+    <div class="footer">
+        <p>E-Waste Management Portal | Sustainable Technology Solutions</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

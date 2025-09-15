@@ -32,9 +32,15 @@ public class UserController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
             UserProfileDto profile = userService.getUserProfile(userPrincipal.getId());
-            return ResponseEntity.ok(profile);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", profile);
+            
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
+            Map<String, Object> error = new HashMap<>();
+            error.put("success", false);
             error.put("message", e.getMessage());
             return ResponseEntity.badRequest().body(error);
         }
@@ -46,14 +52,17 @@ public class UserController {
                                                Authentication authentication) {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-            userService.updateProfile(userPrincipal.getId(), profileDto);
+            var updatedUser = userService.updateProfile(userPrincipal.getId(), profileDto);
             
-            Map<String, String> response = new HashMap<>();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
             response.put("message", "Profile updated successfully!");
+            response.put("data", userService.getUserProfile(userPrincipal.getId()));
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
+            Map<String, Object> error = new HashMap<>();
+            error.put("success", false);
             error.put("message", e.getMessage());
             return ResponseEntity.badRequest().body(error);
         }
@@ -72,9 +81,10 @@ public class UserController {
             // Update user profile with new image URL
             userService.updateProfileImage(userPrincipal.getId(), imageUrl);
             
-            Map<String, String> response = new HashMap<>();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
             response.put("message", "Profile image uploaded successfully!");
-            response.put("imageUrl", imageUrl);
+            response.put("data", Map.of("imageUrl", imageUrl));
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -100,7 +110,8 @@ public class UserController {
             // Remove image URL from user profile
             userService.updateProfileImage(userPrincipal.getId(), null);
             
-            Map<String, String> response = new HashMap<>();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
             response.put("message", "Profile image deleted successfully!");
             
             return ResponseEntity.ok(response);

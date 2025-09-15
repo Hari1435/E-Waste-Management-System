@@ -1,22 +1,28 @@
 import api from './api';
 
 class AuthService {
-  async login(credentials) {
+  async login(email, password) {
     try {
-      const response = await api.post('/auth/login', credentials);
+      const response = await api.post('/auth/signin', { email, password });
       
-      if (response.data.success) {
-        const { token, user } = response.data;
-        
-        // Store token and user data
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(user));
-        
-        return { success: true, user, token };
+      if (response.data.success && response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        return response.data;
       } else {
-        return { success: false, message: response.data.message };
+        throw new Error(response.data.message || 'Login failed');
       }
     } catch (error) {
+      console.error('Login error:', error);
+      console.error('Response data:', error.response?.data);
+      console.error('Response status:', error.response?.status);
+      
+      // Check if user is blocked
+      if (error.response?.status === 403 || error.response?.data?.message?.includes('blocked')) {
+        const message = 'Your account is blocked. Please contact ahsk321@gmail.com for assistance.';
+        return { success: false, message, isBlocked: true };
+      }
+      
       const message = error.response?.data?.message || 'Login failed. Please try again.';
       return { success: false, message };
     }
@@ -33,6 +39,52 @@ class AuthService {
       }
     } catch (error) {
       const message = error.response?.data?.message || 'Registration failed. Please try again.';
+      return { success: false, message };
+    }
+  }
+
+  // OTP Verification Methods
+  async sendRegistrationOtp(email, name) {
+    try {
+      const response = await api.post('/auth/send-registration-otp', { email, name });
+      
+      if (response.data.success) {
+        return { success: true, message: response.data.message };
+      } else {
+        return { success: false, message: response.data.message };
+      }
+    } catch (error) {
+      const message = error.response?.data?.message || 'Failed to send OTP. Please try again.';
+      return { success: false, message };
+    }
+  }
+
+  async verifyRegistrationOtp(email, otpCode) {
+    try {
+      const response = await api.post('/auth/verify-registration-otp', { email, otpCode });
+      
+      if (response.data.success) {
+        return { success: true, message: response.data.message, verified: response.data.verified };
+      } else {
+        return { success: false, message: response.data.message, verified: false };
+      }
+    } catch (error) {
+      const message = error.response?.data?.message || 'Failed to verify OTP. Please try again.';
+      return { success: false, message, verified: false };
+    }
+  }
+
+  async resendRegistrationOtp(email, name) {
+    try {
+      const response = await api.post('/auth/resend-registration-otp', { email, name });
+      
+      if (response.data.success) {
+        return { success: true, message: response.data.message };
+      } else {
+        return { success: false, message: response.data.message };
+      }
+    } catch (error) {
+      const message = error.response?.data?.message || 'Failed to resend OTP. Please try again.';
       return { success: false, message };
     }
   }
@@ -61,6 +113,11 @@ class AuthService {
   isAdmin() {
     const user = this.getCurrentUser();
     return user?.role === 'ADMIN' || user?.role === 'ROLE_ADMIN';
+  }
+
+  isPickupPerson() {
+    const user = this.getCurrentUser();
+    return user?.role === 'PICKUP_PERSON' || user?.role === 'ROLE_PICKUP_PERSON';
   }
 }
 

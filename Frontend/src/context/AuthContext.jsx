@@ -79,7 +79,8 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     isAuthenticated: !!user && authService.isAuthenticated(),
-    isAdmin: !!user && authService.isAdmin()
+    isAdmin: !!user && authService.isAdmin(),
+    isPickupPerson: !!user && authService.isPickupPerson()
   };
 
   return (

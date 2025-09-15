@@ -18,13 +18,18 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminRequestManagement from './pages/AdminRequestManagement';
+import AdminUserManagement from './pages/AdminUserManagement';
+import AdminSetup from './pages/AdminSetup';
+import AdminPickupPersonManagement from './pages/AdminPickupPersonManagement';
 import EWasteRequest from './pages/EWasteRequest';
 import MyRequests from './pages/MyRequests';
 import RequestDetails from './pages/RequestDetails';
+import PickupPersonDashboard from './pages/PickupPersonDashboard';
 
 // Protected Route Component
-const ProtectedRoute = ({ children, adminOnly = false }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+const ProtectedRoute = ({ children, adminOnly = false, pickupPersonOnly = false }) => {
+  const { isAuthenticated, isAdmin, isPickupPerson, loading } = useAuth();
 
   if (loading) {
     return <LoadingSpinner />;
@@ -38,19 +43,23 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     return <Navigate to="/dashboard" replace />;
   }
 
+  if (pickupPersonOnly && !isPickupPerson) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return children;
 };
 
 // Public Route Component (redirect if already logged in)
 const PublicRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
     return <LoadingSpinner />;
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={isAdmin ? "/admin" : "/dashboard"} replace />;
   }
 
   return children;
@@ -148,6 +157,59 @@ function AppContent() {
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/admin/requests" 
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminRequestManagement />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/users" 
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminUserManagement />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/pickup-persons" 
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminPickupPersonManagement />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Pickup Person Routes */}
+          <Route 
+            path="/pickup-dashboard" 
+            element={
+              <ProtectedRoute pickupPersonOnly>
+                <PickupPersonDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/pickup-requests" 
+            element={
+              <ProtectedRoute pickupPersonOnly>
+                <PickupPersonDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/pickup-profile" 
+            element={
+              <ProtectedRoute pickupPersonOnly>
+                <PickupPersonDashboard />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Admin Setup Route */}
+          <Route path="/admin-setup" element={<AdminSetup />} />
 
           {/* Catch all route */}
           <Route path="*" element={<Navigate to="/" replace />} />

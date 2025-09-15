@@ -45,17 +45,17 @@ const Home = () => {
   ];
 
   const stats = [
-    { number: '50K+', label: 'Devices Recycled', icon: Recycle },
-    { number: '2.5K+', label: 'Happy Customers', icon: Users },
-    { number: '100+', label: 'Pickup Locations', icon: Globe },
-    { number: '99.8%', label: 'Satisfaction Rate', icon: Star }
+    { number: '0', label: 'Devices Recycled', icon: Recycle },
+    { number: '0', label: 'Happy Customers', icon: Users },
+    { number: '0', label: 'Pickup Locations', icon: Globe },
+    { number: '0%', label: 'Satisfaction Rate', icon: Star }
   ];
 
   const deviceTypes = [
-    { icon: Smartphone, name: 'Smartphones', count: '15K+' },
-    { icon: Laptop, name: 'Laptops', count: '12K+' },
-    { icon: Monitor, name: 'Monitors', count: '8K+' },
-    { icon: Recycle, name: 'Others', count: '15K+' }
+    { icon: Smartphone, name: 'Smartphones', count: '0' },
+    { icon: Laptop, name: 'Laptops', count: '0' },
+    { icon: Monitor, name: 'Monitors', count: '0' },
+    { icon: Recycle, name: 'Others', count: '0' }
   ];
 
   return (
@@ -70,9 +70,9 @@ const Home = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center min-h-screen py-8 lg:py-0">
-            {/* Left Column - Text Content */}
-            <div className="animate-slide-up text-center lg:text-left px-4 sm:px-0">
+          <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8 lg:gap-12 items-center min-h-screen py-8 lg:py-0">
+            {/* Text Content */}
+            <div className="animate-slide-up text-center lg:text-left px-4 sm:px-0 order-1 lg:order-1">
               <div className="inline-flex items-center px-3 sm:px-4 py-2 bg-white bg-opacity-20 rounded-full text-white text-xs sm:text-sm font-medium mb-6 sm:mb-8 backdrop-blur-sm">
                 <Leaf className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                 <span className="hidden sm:inline">Trusted by 2,500+ eco-conscious users</span>
@@ -92,7 +92,7 @@ const Home = () => {
                 your contribution to a sustainable future.
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center lg:justify-start items-center px-4 sm:px-0">
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center lg:justify-start items-center px-4 sm:px-0 mb-8 lg:mb-0">
                 {isAuthenticated ? (
                   <Link
                     to="/request-pickup"
@@ -123,8 +123,8 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Right Column - Lottie Animation */}
-            <div className="animate-slide-up flex justify-center lg:justify-end order-first lg:order-last">
+            {/* Lottie Animation */}
+            <div className="animate-slide-up flex justify-center lg:justify-end order-2 lg:order-2">
               <div className="w-full max-w-sm sm:max-w-md lg:max-w-xl">
                 <Lottie 
                   animationData={recyclingAnimation}
@@ -164,18 +164,6 @@ const Home = () => {
                 Join the movement that's changing how we handle electronic waste.
               </p>
             </div>
-
-            {/* Right Column - Animation */}
-            <div className="animate-slide-up flex justify-center order-first lg:order-last">
-              <div className="w-full max-w-xs sm:max-w-sm lg:max-w-md">
-                <Lottie 
-                  animationData={recyclingAnimation}
-                  loop={true}
-                  autoplay={true}
-                  className="w-full h-auto opacity-80"
-                />
-              </div>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -196,36 +184,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-12 sm:py-16 lg:py-24 bg-secondary-800 relative overflow-hidden">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4 sm:mb-6">
-              Making Real Impact
-            </h2>
-            <p className="text-base sm:text-lg lg:text-xl text-neutral-300 max-w-2xl mx-auto px-4 sm:px-0">
-              Numbers that showcase our commitment to environmental sustainability
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center group animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <stat.icon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                </div>
-                <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-white mb-1 sm:mb-2">
-                  {stat.number}
-                </div>
-                <div className="text-xs sm:text-sm lg:text-base text-neutral-300 font-semibold">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Device Types Section */}
       <section className="py-12 sm:py-16 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -237,23 +195,6 @@ const Home = () => {
             <p className="text-base sm:text-lg lg:text-xl text-neutral-600 max-w-2xl mx-auto px-4 sm:px-0">
               From smartphones to servers, we responsibly recycle all types of electronic devices
             </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {deviceTypes.map((device, index) => (
-              <div key={index} className="group card text-center animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-primary-800 rounded-lg flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:scale-105 transition-transform duration-200 shadow-md">
-                  <device.icon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                </div>
-                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-primary-900 mb-2">
-                  {device.name}
-                </h3>
-                <p className="text-lg sm:text-xl lg:text-2xl font-black text-primary-700">
-                  {device.count}
-                </p>
-                <p className="text-xs sm:text-sm text-neutral-500">recycled</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>

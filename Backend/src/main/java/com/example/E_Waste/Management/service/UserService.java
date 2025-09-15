@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -21,9 +22,17 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
     
+    @Autowired
+    private OtpService otpService;
+    
     public User registerUser(UserRegistrationDto registrationDto) {
         if (userRepository.existsByEmail(registrationDto.getEmail())) {
             throw new RuntimeException("Email is already in use!");
+        }
+        
+        // Check if email has been verified with OTP
+        if (!otpService.hasVerifiedRegistrationOtp(registrationDto.getEmail())) {
+            throw new RuntimeException("Email verification required! Please verify your email with OTP before registering.");
         }
         
         if (registrationDto.getPhone() != null && userRepository.existsByPhone(registrationDto.getPhone())) {
@@ -37,6 +46,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
         user.setPickupAddress(registrationDto.getPickupAddress());
         user.setRole(User.Role.USER); // Only USER role can be registered via API
+        user.setEmailVerified(true); // Mark as verified since OTP was verified
         
         return userRepository.save(user);
     }
@@ -109,5 +119,23 @@ public class UserService {
         
         user.setProfilePicture(imageUrl);
         return userRepository.save(user);
+    }
+    
+    // Admin user management methods
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+    
+    public User updateUserStatus(Long userId, boolean isActive) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        user.setActive(isActive);
+        return userRepository.save(user);
+    }
+    
+    public User findById(Long userId) {
+        return userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }

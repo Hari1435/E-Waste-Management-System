@@ -1,5 +1,6 @@
 package com.example.E_Waste.Management.security;
 
+import com.example.E_Waste.Management.entity.PickupPerson;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.slf4j.Logger;
@@ -27,10 +28,21 @@ public class JwtUtils {
     }
     
     public String generateJwtToken(Authentication authentication) {
-        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        Object principal = authentication.getPrincipal();
+        String email;
+        
+        if (principal instanceof UserPrincipal) {
+            UserPrincipal userPrincipal = (UserPrincipal) principal;
+            email = userPrincipal.getEmail();
+        } else if (principal instanceof PickupPerson) {
+            PickupPerson pickupPerson = (PickupPerson) principal;
+            email = pickupPerson.getEmail();
+        } else {
+            throw new IllegalArgumentException("Unsupported principal type: " + principal.getClass());
+        }
         
         return Jwts.builder()
-                .subject(userPrincipal.getEmail())
+                .subject(email)
                 .issuedAt(new Date())
                 .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
                 .signWith(getSigningKey())

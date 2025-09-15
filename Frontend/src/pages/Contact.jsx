@@ -373,7 +373,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed h-12 flex items-center justify-center"
                 >
                   {loading ? (
                     <div className="flex items-center justify-center">
@@ -381,10 +381,7 @@ const Contact = () => {
                       <span className="ml-2">Sending message...</span>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center">
-                      <Send className="h-5 w-5 mr-2" />
-                      Send Message
-                    </div>
+                    'Send Message'
                   )}
                 </button>
               </form>

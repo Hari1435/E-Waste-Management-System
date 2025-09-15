@@ -65,11 +65,13 @@ public class WebSecurityConfig {
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/signout").permitAll()
+                auth.requestMatchers("/api/auth/login", "/api/auth/signin", "/api/auth/register", "/api/auth/signout").permitAll()
+                    .requestMatchers("/api/auth/send-registration-otp", "/api/auth/verify-registration-otp", "/api/auth/resend-registration-otp").permitAll()
                     .requestMatchers("/api/public/**").permitAll()
                     .requestMatchers("/api/debug/**").permitAll()  // Allow debug endpoints
                     .requestMatchers("/uploads/**").permitAll()
                     .requestMatchers("/api/health/**").permitAll()
+                    .requestMatchers("/api/config/**").permitAll()  // Allow config endpoints
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     .anyRequest().authenticated()
             );

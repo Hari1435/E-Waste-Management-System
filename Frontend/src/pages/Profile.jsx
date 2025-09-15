@@ -1,54 +1,127 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import userService from '../services/userService';
 import cloudinaryService from '../services/cloudinaryService';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
   Save,
   Camera,
-  Shield
+  Shield,
+  Edit
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ImageUpload from '../components/common/ImageUpload';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
-  const { user, updateProfile } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const { user, updateUser } = useAuth();
+  const [loading, setLoading] = useState(true);
   const [imageUploading, setImageUploading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [profileData, setProfileData] = useState(null);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors }
   } = useForm({
     defaultValues: {
-      name: user?.name || '',
-      email: user?.email || '',
-      phone: user?.phone || '',
-      pickupAddress: user?.pickupAddress || ''
+      name: '',
+      email: '',
+      phone: '',
+      pickupAddress: ''
     }
   });
+
+  // Initialize profile data from context, only fetch from API when needed
+  useEffect(() => {
+    const initializeProfileData = () => {
+      setLoading(true);
+      
+      if (user) {
+        // Use existing user data from context first
+        setProfileData(user);
+        reset({
+          name: user.name || '',
+          email: user.email || '',
+          phone: user.phone || '',
+          pickupAddress: user.pickupAddress || ''
+        });
+        setLoading(false);
+      } else {
+        setLoading(false);
+      }
+    };
+
+    initializeProfileData();
+  }, [user, reset]);
+
+  // Separate function to refresh profile data when needed
+  const refreshProfileData = async () => {
+    try {
+      const result = await userService.getProfile();
+      if (result.success) {
+        setProfileData(result.data);
+        reset({
+          name: result.data.name || '',
+          email: result.data.email || '',
+          phone: result.data.phone || '',
+          pickupAddress: result.data.pickupAddress || ''
+        });
+        updateUser(result.data);
+        return result.data;
+      }
+    } catch (error) {
+      console.error('Error refreshing profile:', error);
+      toast.error('Failed to refresh profile data');
+    }
+    return null;
+  };
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
       const result = await userService.updateProfile(data);
       if (result.success) {
-        updateProfile(result.data);
+        // Update user context with new data
+        updateUser({ ...user, ...data });
+        // Update local profile data
+        setProfileData({ ...profileData, ...data });
+        setIsEditing(false); // Exit edit mode after successful update
         toast.success('Profile updated successfully!');
       } else {
-        toast.error(result.message);
+        toast.error(result.message || 'Failed to update profile');
       }
     } catch (error) {
+      console.error('Profile update error:', error);
       toast.error('Failed to update profile');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleEditClick = async () => {
+    // Refresh profile data before editing to ensure we have the latest data
+    const latestData = await refreshProfileData();
+    if (latestData) {
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    // Reset form to original values
+    reset({
+      name: profileData?.name || '',
+      email: profileData?.email || '',
+      phone: profileData?.phone || '',
+      pickupAddress: profileData?.pickupAddress || ''
+    });
   };
 
   const handleImageUpload = async (imageFile) => {
@@ -57,12 +130,16 @@ const Profile = () => {
       const result = await cloudinaryService.uploadProfileImage(imageFile);
       if (result.success) {
         // Update user context with new image URL
-        updateProfile({ ...user, profilePicture: result.data.imageUrl });
+        const newImageUrl = result.data.imageUrl;
+        const updatedUserData = { ...user, profilePicture: newImageUrl };
+        updateUser(updatedUserData);
+        setProfileData({ ...profileData, profilePicture: newImageUrl });
         toast.success('Profile image updated successfully!');
       } else {
         toast.error(result.message);
       }
     } catch (error) {
+      console.error('Profile image upload error:', error);
       toast.error('Failed to upload profile image');
     } finally {
       setImageUploading(false);
@@ -75,12 +152,15 @@ const Profile = () => {
       const result = await cloudinaryService.deleteProfileImage();
       if (result.success) {
         // Update user context to remove image URL
-        updateProfile({ ...user, profilePicture: null });
+        const updatedUserData = { ...user, profilePicture: null };
+        updateUser(updatedUserData);
+        setProfileData({ ...profileData, profilePicture: null });
         toast.success('Profile image removed successfully!');
       } else {
         toast.error(result.message);
       }
     } catch (error) {
+      console.error('Profile image remove error:', error);
       toast.error('Failed to remove profile image');
     } finally {
       setImageUploading(false);
@@ -105,19 +185,19 @@ const Profile = () => {
               <div className="text-center">
                 <ImageUpload
                   variant="profile"
-                  currentImage={user?.profilePicture}
+                  currentImage={profileData?.profilePicture || user?.profilePicture}
                   onImageUpload={handleImageUpload}
                   onImageRemove={handleImageRemove}
                   disabled={imageUploading}
                   maxSizeMB={5}
                   className="mx-auto mb-4"
                 />
-                <h2 className="text-lg sm:text-xl font-semibold text-primary-900 truncate">{user?.name}</h2>
-                <p className="text-neutral-500 text-sm sm:text-base truncate">{user?.email}</p>
+                <h2 className="text-lg sm:text-xl font-semibold text-primary-900 truncate">{profileData?.name || user?.name}</h2>
+                <p className="text-neutral-500 text-sm sm:text-base truncate">{profileData?.email || user?.email}</p>
                 <div className="mt-4 flex items-center justify-center space-x-2">
                   <Shield className="h-3 w-3 sm:h-4 sm:w-4 text-green-500" />
                   <span className="text-xs sm:text-sm text-green-600 font-medium">
-                    {user?.role === 'ROLE_ADMIN' ? 'Administrator' : 'Verified User'}
+                    {(profileData?.role || user?.role) === 'ROLE_ADMIN' ? 'Administrator' : 'Verified User'}
                   </span>
                 </div>
               </div>
@@ -144,130 +224,209 @@ const Profile = () => {
               <h3 className="text-base sm:text-lg font-semibold text-primary-900 mb-4 sm:mb-6">
                 Personal Information
               </h3>
-
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                {/* Name Field */}
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-2">
-                    Full Name
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-neutral-400" />
+              
+              {!isEditing ? (
+                /* Read-only Profile Display */
+                <div className="space-y-4 sm:space-y-6">
+                  {/* Name Display */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <div className="input-field pl-10 bg-gray-50 text-gray-900">
+                        {profileData?.name || user?.name || 'Not provided'}
+                      </div>
                     </div>
-                    <input
-                      {...register('name', {
-                        required: 'Name is required',
-                        minLength: {
-                          value: 2,
-                          message: 'Name must be at least 2 characters'
-                        }
-                      })}
-                      type="text"
-                      className="input-field pl-10"
-                      placeholder="Enter your full name"
-                    />
                   </div>
-                  {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-                  )}
-                </div>
 
-                {/* Email Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-gray-400" />
+                  {/* Email Display */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Mail className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <div className="input-field pl-10 bg-gray-50 text-gray-900">
+                        {profileData?.email || user?.email || 'Not provided'}
+                      </div>
                     </div>
-                    <input
-                      {...register('email', {
-                        required: 'Email is required',
-                        pattern: {
-                          value: /^\S+@\S+$/i,
-                          message: 'Invalid email address'
-                        }
-                      })}
-                      type="email"
-                      className="input-field pl-10"
-                      placeholder="Enter your email"
-                    />
                   </div>
-                  {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-                  )}
-                </div>
 
-                {/* Phone Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Phone className="h-5 w-5 text-gray-400" />
+                  {/* Phone Display */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Phone className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <div className="input-field pl-10 bg-gray-50 text-gray-900">
+                        {profileData?.phone || user?.phone || 'Not provided'}
+                      </div>
                     </div>
-                    <input
-                      {...register('phone', {
-                        pattern: {
-                          value: /^[0-9]{10,15}$/,
-                          message: 'Invalid phone number'
-                        }
-                      })}
-                      type="tel"
-                      className="input-field pl-10"
-                      placeholder="Enter your phone number"
-                    />
                   </div>
-                  {errors.phone && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
-                  )}
-                </div>
 
-                {/* Pickup Address Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Default Pickup Address
-                  </label>
-                  <div className="relative">
-                    <div className="absolute top-3 left-0 pl-3 flex items-center pointer-events-none">
-                      <MapPin className="h-5 w-5 text-gray-400" />
+                  {/* Address Display */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Pickup Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute top-3 left-0 pl-3 flex items-start pointer-events-none">
+                        <MapPin className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <div className="input-field pl-10 bg-gray-50 text-gray-900 min-h-[100px] whitespace-pre-wrap">
+                        {profileData?.pickupAddress || user?.pickupAddress || 'Not provided'}
+                      </div>
                     </div>
-                    <textarea
-                      {...register('pickupAddress')}
-                      rows={4}
-                      className="input-field pl-10 resize-none"
-                      placeholder="Enter your complete address for pickup"
-                    />
                   </div>
-                  {errors.pickupAddress && (
-                    <p className="mt-1 text-sm text-red-600">{errors.pickupAddress.message}</p>
-                  )}
-                </div>
 
-                {/* Submit Button */}
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-                  >
-                    {loading ? (
-                      <>
-                        <LoadingSpinner size="small" />
-                        <span className="ml-2">Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="h-4 w-4 mr-2" />
-                        Save Changes
-                      </>
+                  {/* Edit Button */}
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleEditClick}
+                      className="btn-primary flex items-center"
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit Profile
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* Editable Profile Form */
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+                  {/* Name Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        {...register('name', { required: 'Name is required' })}
+                        type="text"
+                        className="input-field pl-10"
+                        placeholder="Enter your full name"
+                      />
+                    </div>
+                    {errors.name && (
+                      <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
                     )}
-                  </button>
-                </div>
-              </form>
+                  </div>
+
+                  {/* Email Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Mail className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        {...register('email', {
+                          required: 'Email is required',
+                          pattern: {
+                            value: /^\S+@\S+$/i,
+                            message: 'Invalid email address'
+                          }
+                        })}
+                        type="email"
+                        className="input-field pl-10"
+                        placeholder="Enter your email"
+                      />
+                    </div>
+                    {errors.email && (
+                      <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                    )}
+                  </div>
+
+                  {/* Phone Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Phone className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        {...register('phone', {
+                          pattern: {
+                            value: /^[0-9]{10,15}$/,
+                            message: 'Invalid phone number'
+                          }
+                        })}
+                        type="tel"
+                        className="input-field pl-10"
+                        placeholder="Enter your phone number"
+                      />
+                    </div>
+                    {errors.phone && (
+                      <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+                    )}
+                  </div>
+
+                  {/* Address Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Pickup Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute top-3 left-0 pl-3 flex items-start pointer-events-none">
+                        <MapPin className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <textarea
+                        {...register('pickupAddress')}
+                        rows={4}
+                        className="input-field pl-10 resize-none"
+                        placeholder="Enter your complete address for pickup"
+                      />
+                    </div>
+                    {errors.pickupAddress && (
+                      <p className="mt-1 text-sm text-red-600">{errors.pickupAddress.message}</p>
+                    )}
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex justify-end space-x-3">
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                    >
+                      {loading ? (
+                        <>
+                          <LoadingSpinner size="small" />
+                          <span className="ml-2">Saving...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4 mr-2" />
+                          Save Changes
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
             {/* Security Section */}
@@ -280,15 +439,15 @@ const Profile = () => {
                   <div className="min-w-0 flex-1">
                     <h4 className="font-medium text-gray-900 text-sm sm:text-base">Email Verification</h4>
                     <p className="text-xs sm:text-sm text-gray-500">
-                      {user?.emailVerified ? 'Your email is verified' : 'Verify your email address'}
+                      {(profileData?.emailVerified || user?.emailVerified) ? 'Your email is verified' : 'Verify your email address'}
                     </p>
                   </div>
                   <div className={`px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium flex-shrink-0 self-start sm:self-center ${
-                    user?.emailVerified 
+                    (profileData?.emailVerified || user?.emailVerified)
                       ? 'text-green-600 bg-green-100' 
                       : 'text-yellow-600 bg-yellow-100'
                   }`}>
-                    {user?.emailVerified ? 'Verified' : 'Pending'}
+                    {(profileData?.emailVerified || user?.emailVerified) ? 'Verified' : 'Pending'}
                   </div>
                 </div>
                 
@@ -296,15 +455,15 @@ const Profile = () => {
                   <div className="min-w-0 flex-1">
                     <h4 className="font-medium text-gray-900 text-sm sm:text-base">Phone Verification</h4>
                     <p className="text-xs sm:text-sm text-gray-500">
-                      {user?.phoneVerified ? 'Your phone is verified' : 'Verify your phone number'}
+                      {(profileData?.phoneVerified || user?.phoneVerified) ? 'Your phone is verified' : 'Verify your phone number'}
                     </p>
                   </div>
                   <div className={`px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium flex-shrink-0 self-start sm:self-center ${
-                    user?.phoneVerified 
+                    (profileData?.phoneVerified || user?.phoneVerified)
                       ? 'text-green-600 bg-green-100' 
                       : 'text-yellow-600 bg-yellow-100'
                   }`}>
-                    {user?.phoneVerified ? 'Verified' : 'Pending'}
+                    {(profileData?.phoneVerified || user?.phoneVerified) ? 'Verified' : 'Pending'}
                   </div>
                 </div>
               </div>

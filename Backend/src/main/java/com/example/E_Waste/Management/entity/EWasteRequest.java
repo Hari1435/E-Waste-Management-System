@@ -81,6 +81,9 @@ public class EWasteRequest {
     @Column(name = "pickup_personnel")
     private String pickupPersonnel;
     
+    @Column(name = "pickup_person_email")
+    private String pickupPersonEmail;
+    
     @Column(name = "admin_notes", columnDefinition = "TEXT")
     private String adminNotes;
     
@@ -124,7 +127,9 @@ public class EWasteRequest {
     }
     
     public enum RequestStatus {
-        PENDING, APPROVED, REJECTED, SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+        PENDING, APPROVED, REJECTED, SCHEDULED, 
+        STARTED_TO_USER, ON_THE_WAY_TO_USER, PICKED_UP, ON_THE_WAY_BACK, 
+        COMPLETED, CANCELLED
     }
     
     public enum TimeSlot {

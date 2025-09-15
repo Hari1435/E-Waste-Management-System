@@ -13,12 +13,15 @@ import {
   BarChart3,
   Package,
   Info,
-  MessageCircle
+  MessageCircle,
+  FileText,
+  Users,
+  Truck
 } from 'lucide-react';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, logout, isAuthenticated, isAdmin } = useAuth();
+  const { user, logout, isAuthenticated, isAdmin, isPickupPerson } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,8 +35,15 @@ const Navbar = () => {
 
   const navLinks = isAuthenticated ? (
     isAdmin ? [
-      // Admin navigation - only Dashboard (which is the admin panel)
-      { path: '/admin', label: 'Dashboard', icon: BarChart3 }
+      // Admin navigation - all admin pages
+      { path: '/admin', label: 'Dashboard', icon: BarChart3 },
+      { path: '/admin/requests', label: 'Requests', icon: FileText },
+      { path: '/admin/users', label: 'Users', icon: Users },
+      { path: '/admin/pickup-persons', label: 'Pickup Person Management', icon: Truck }
+    ] : isPickupPerson ? [
+      // Pickup person navigation
+      { path: '/pickup-dashboard', label: 'Dashboard', icon: BarChart3 },
+      { path: '/pickup-requests', label: 'My Pickups', icon: Truck }
     ] : [
       // Regular user navigation
       { path: '/dashboard', label: 'Dashboard', icon: BarChart3 },
@@ -89,7 +99,7 @@ const Navbar = () => {
                   to="/profile"
                   className="text-gray-700 hover:text-primary-600 p-2 rounded-md hover:bg-gray-50 transition-colors"
                 >
-                  <Settings className="h-5 w-5" />
+                  <User className="h-5 w-5" />
                 </Link>
                 <button
                   onClick={handleLogout}
@@ -158,7 +168,7 @@ const Navbar = () => {
                   onClick={() => setIsOpen(false)}
                   className="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50 transition-colors"
                 >
-                  <Settings className="h-5 w-5" />
+                  <User className="h-5 w-5" />
                   <span>Profile Settings</span>
                 </Link>
                 <button

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,13 +105,29 @@ public class EWasteRequestController {
     }
     
     @GetMapping("/my-requests")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN') or hasRole('PICKUP_PERSON')")
     public ResponseEntity<Map<String, Object>> getUserRequests(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             Authentication authentication) {
         
         try {
+            // Check if the authenticated user is a pickup person
+            boolean isPickupPerson = authentication.getAuthorities().stream()
+                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_PICKUP_PERSON"));
+            
+            if (isPickupPerson) {
+                // For pickup persons, return empty requests for now
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
+                response.put("data", new ArrayList<>());
+                response.put("totalElements", 0);
+                response.put("totalPages", 0);
+                response.put("currentPage", page);
+                response.put("pageSize", size);
+                return ResponseEntity.ok(response);
+            }
+            
             if (size > 0) {
                 Pageable pageable = PageRequest.of(page, size);
                 Page<EWasteRequestDto> requests = eWasteRequestService.getUserRequestsPaginated(authentication.getName(), pageable);
@@ -166,21 +183,36 @@ public class EWasteRequestController {
     }
     
     @GetMapping("/stats")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN') or hasRole('PICKUP_PERSON')")
     public ResponseEntity<Map<String, Object>> getUserStats(Authentication authentication) {
         try {
-            long totalRequests = eWasteRequestService.getUserRequestCount(authentication.getName());
-            long pendingRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.PENDING);
-            long approvedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.APPROVED);
-            long completedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.COMPLETED);
-            long rejectedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.REJECTED);
+            // Check if the authenticated user is a pickup person
+            boolean isPickupPerson = authentication.getAuthorities().stream()
+                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_PICKUP_PERSON"));
             
             Map<String, Object> stats = new HashMap<>();
-            stats.put("totalRequests", totalRequests);
-            stats.put("pendingRequests", pendingRequests);
-            stats.put("approvedRequests", approvedRequests);
-            stats.put("completedRequests", completedRequests);
-            stats.put("rejectedRequests", rejectedRequests);
+            
+            if (isPickupPerson) {
+                // For pickup persons, return pickup-specific stats (empty for now)
+                stats.put("totalRequests", 0L);
+                stats.put("pendingRequests", 0L);
+                stats.put("approvedRequests", 0L);
+                stats.put("completedRequests", 0L);
+                stats.put("rejectedRequests", 0L);
+            } else {
+                // For regular users, get their request stats
+                long totalRequests = eWasteRequestService.getUserRequestCount(authentication.getName());
+                long pendingRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.PENDING);
+                long approvedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.APPROVED);
+                long completedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.COMPLETED);
+                long rejectedRequests = eWasteRequestService.getUserRequestCountByStatus(authentication.getName(), EWasteRequest.RequestStatus.REJECTED);
+                
+                stats.put("totalRequests", totalRequests);
+                stats.put("pendingRequests", pendingRequests);
+                stats.put("approvedRequests", approvedRequests);
+                stats.put("completedRequests", completedRequests);
+                stats.put("rejectedRequests", rejectedRequests);
+            }
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -378,10 +410,24 @@ public class EWasteRequestController {
     }
     
     @GetMapping("/summary")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN') or hasRole('PICKUP_PERSON')")
     public ResponseEntity<Map<String, Object>> getRequestsSummary(Authentication authentication) {
         try {
-            Map<String, Object> summary = eWasteRequestService.getUserRequestsSummary(authentication.getName());
+            // Check if the authenticated user is a pickup person
+            boolean isPickupPerson = authentication.getAuthorities().stream()
+                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_PICKUP_PERSON"));
+            
+            Map<String, Object> summary;
+            
+            if (isPickupPerson) {
+                // For pickup persons, return empty summary for now
+                summary = new HashMap<>();
+                summary.put("recentRequests", new ArrayList<>());
+                summary.put("totalCount", 0);
+            } else {
+                // For regular users, get their request summary
+                summary = eWasteRequestService.getUserRequestsSummary(authentication.getName());
+            }
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);

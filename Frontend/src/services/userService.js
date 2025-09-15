@@ -5,9 +5,11 @@ class UserService {
   async getProfile() {
     try {
       const response = await api.get('/user/profile');
+      // Handle both old and new response formats
+      const profileData = response.data.data || response.data;
       return {
         success: true,
-        data: response.data.data
+        data: profileData
       };
     } catch (error) {
       return {
