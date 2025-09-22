@@ -89,7 +89,7 @@ const About = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-24 bg-gradient-to-br from-primary-800 via-primary-700 to-secondary-800 overflow-hidden">
+      <section className="relative py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary-800 via-primary-700 to-secondary-800 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
@@ -98,17 +98,17 @@ const About = () => {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="animate-slide-up">
-            <div className="inline-flex items-center px-4 py-2 bg-white bg-opacity-20 rounded-full text-white text-sm font-medium mb-8 backdrop-blur-sm">
-              <Leaf className="h-4 w-4 mr-2" />
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 bg-white bg-opacity-20 rounded-full text-white text-xs sm:text-sm font-medium mb-6 sm:mb-8 backdrop-blur-sm">
+              <Leaf className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
               Our Story & Mission
             </div>
             
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black mb-4 sm:mb-6 text-white leading-tight">
               About
               <span className="block text-accent-200">EcoWaste</span>
             </h1>
             
-            <p className="text-lg md:text-xl lg:text-2xl mb-10 text-neutral-300 leading-relaxed max-w-4xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-10 text-neutral-300 leading-relaxed max-w-4xl mx-auto px-4 sm:px-0">
               We're on a mission to create a sustainable future by transforming how the world handles electronic waste. 
               <span className="font-semibold text-white"> Every device recycled is a step towards a cleaner planet.</span>
             </p>

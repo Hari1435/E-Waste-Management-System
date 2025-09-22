@@ -76,6 +76,6 @@ public class User {
     private List<EWasteRequest> eWasteRequests;
     
     public enum Role {
-        USER, ADMIN
+        USER, ADMIN, PICKUP_PERSON
     }
 }

@@ -37,6 +37,12 @@ const AdminNavigation = () => {
       href: '/admin/pickup-persons',
       icon: Truck,
       description: 'Manage pickup personnel'
+    },
+    {
+      name: 'Reports & Analytics',
+      href: '/admin/reports',
+      icon: BarChart3,
+      description: 'View detailed reports and analytics'
     }
   ];
 

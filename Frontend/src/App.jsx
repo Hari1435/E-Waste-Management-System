@@ -8,6 +8,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/common/LoadingSpinner';
 import ApiTest from './components/common/ApiTest';
+import Chatbot from './components/Chatbot';
 
 // Pages
 import Home from './pages/Home';
@@ -22,10 +23,13 @@ import AdminRequestManagement from './pages/AdminRequestManagement';
 import AdminUserManagement from './pages/AdminUserManagement';
 import AdminSetup from './pages/AdminSetup';
 import AdminPickupPersonManagement from './pages/AdminPickupPersonManagement';
+import AdminReports from './pages/AdminReports';
+import AdminRejectRequest from './pages/AdminRejectRequest';
 import EWasteRequest from './pages/EWasteRequest';
 import MyRequests from './pages/MyRequests';
 import RequestDetails from './pages/RequestDetails';
 import PickupPersonDashboard from './pages/PickupPersonDashboard';
+import PickupPersonProfile from './pages/PickupPersonProfile';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, adminOnly = false, pickupPersonOnly = false }) => {
@@ -52,14 +56,20 @@ const ProtectedRoute = ({ children, adminOnly = false, pickupPersonOnly = false 
 
 // Public Route Component (redirect if already logged in)
 const PublicRoute = ({ children }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isAuthenticated, isAdmin, isPickupPerson, loading } = useAuth();
 
   if (loading) {
     return <LoadingSpinner />;
   }
 
   if (isAuthenticated) {
-    return <Navigate to={isAdmin ? "/admin" : "/dashboard"} replace />;
+    if (isAdmin) {
+      return <Navigate to="/admin" replace />;
+    } else if (isPickupPerson) {
+      return <Navigate to="/pickup-dashboard" replace />;
+    } else {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return children;
@@ -166,6 +176,14 @@ function AppContent() {
             } 
           />
           <Route 
+            path="/admin/requests/:requestId/reject" 
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminRejectRequest />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/admin/users" 
             element={
               <ProtectedRoute adminOnly>
@@ -178,6 +196,14 @@ function AppContent() {
             element={
               <ProtectedRoute adminOnly>
                 <AdminPickupPersonManagement />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/reports" 
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminReports />
               </ProtectedRoute>
             } 
           />
@@ -203,7 +229,7 @@ function AppContent() {
             path="/pickup-profile" 
             element={
               <ProtectedRoute pickupPersonOnly>
-                <PickupPersonDashboard />
+                <PickupPersonProfile />
               </ProtectedRoute>
             } 
           />
@@ -216,6 +242,7 @@ function AppContent() {
         </Routes>
       </main>
       <Footer />
+      <Chatbot />
       <Toaster 
         position="top-right"
         toastOptions={{

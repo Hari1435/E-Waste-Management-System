@@ -72,7 +72,15 @@ public class WebSecurityConfig {
                     .requestMatchers("/uploads/**").permitAll()
                     .requestMatchers("/api/health/**").permitAll()
                     .requestMatchers("/api/config/**").permitAll()  // Allow config endpoints
+                    .requestMatchers("/api/device-types/**").permitAll()  // Allow device types
+                    .requestMatchers("/api/device-conditions/**").permitAll()  // Allow device conditions
+                    .requestMatchers("/api/time-slots/**").permitAll()  // Allow time slots
+                    .requestMatchers("/api/admin/init/**").permitAll()  // Allow admin initialization
+                    .requestMatchers("/api/init/**").permitAll()  // Allow initialization endpoints
+                    .requestMatchers("/api/email/test-admin-notification").permitAll()  // Allow email testing
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    .requestMatchers("/api/pickup-otp/**").hasAnyRole("PICKUP_PERSON", "ADMIN")
+                    .requestMatchers("/api/pickup-persons/**").hasAnyRole("PICKUP_PERSON", "ADMIN")
                     .anyRequest().authenticated()
             );
         

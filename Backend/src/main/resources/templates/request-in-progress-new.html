@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Your E-Waste - E-Waste Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background: #f7fafc; }
+        .email-container { max-width: 650px; margin: 0 auto; background: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 16px; overflow: hidden; }
+        .header { background: linear-gradient(135deg, #9f7aea, #805ad5, #6b46c1); color: white; padding: 40px 30px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="gears" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="2" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/><circle cx="15" cy="15" r="1" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23gears)"/></svg>'); opacity: 0.3; }
+        .header-content { position: relative; z-index: 1; }
+        .logo { width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 24px; animation: spin 3s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .header p { font-size: 16px; opacity: 0.9; }
+        .content { padding: 40px 30px; background: #ffffff; }
+        .greeting { font-size: 18px; color: #2d3748; margin-bottom: 25px; text-align: center; }
+        .status-section { text-align: center; margin: 30px 0; }
+        .status-badge { background: linear-gradient(135deg, #9f7aea, #805ad5); color: white; padding: 12px 24px; border-radius: 25px; font-weight: 600; display: inline-block; font-size: 16px; box-shadow: 0 4px 12px rgba(159, 122, 234, 0.3); }
+        .progress-card { background: linear-gradient(135deg, #faf5ff, #e9d8fd); padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #c4b5fd; }
+        .progress-card h3 { color: #553c9a; font-size: 20px; margin-bottom: 15px; text-align: center; }
+        .progress-bar-container { background: white; border-radius: 10px; padding: 4px; margin: 20px 0; }
+        .progress-bar { background: linear-gradient(135deg, #9f7aea, #805ad5); height: 8px; border-radius: 6px; width: 60%; transition: width 0.3s ease; }
+        .progress-text { text-align: center; color: #553c9a; font-weight: 600; margin-top: 10px; }
+        .process-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 25px 0; }
+        .process-step { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
+        .process-step.active { border: 2px solid #9f7aea; background: linear-gradient(135deg, #faf5ff, #f3e8ff); }
+        .process-step.completed { border: 2px solid #48bb78; background: linear-gradient(135deg, #f0fff4, #c6f6d5); }
+        .step-icon { font-size: 24px; margin-bottom: 10px; }
+        .step-title { font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 5px; }
+        .step-status { font-size: 12px; color: #4a5568; }
+        .facility-info { background: linear-gradient(135deg, #f0f9ff, #dbeafe); border: 1px solid #93c5fd; border-radius: 12px; padding: 25px; margin: 25px 0; }
+        .facility-info h4 { color: #1e40af; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+        .facility-info h4::before { content: '🏭'; margin-right: 8px; }
+        .facility-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .facility-detail { text-align: center; }
+        .facility-detail-value { font-size: 18px; font-weight: 700; color: #1e40af; }
+        .facility-detail-label { font-size: 12px; color: #4a5568; text-transform: uppercase; font-weight: 600; margin-top: 5px; }
+        .environmental-impact { background: linear-gradient(135deg, #f0fff4, #c6f6d5); border: 1px solid #9ae6b4; border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .environmental-impact h4 { color: #22543d; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+        .environmental-impact h4::before { content: '🌱'; margin-right: 8px; }
+        .environmental-impact p { color: #2f855a; text-align: center; }
+        .cta-section { text-align: center; margin: 35px 0; }
+        .btn { background: linear-gradient(135deg, #9f7aea, #805ad5); color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(159, 122, 234, 0.3); transition: all 0.3s ease; margin: 0 10px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(159, 122, 234, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #4299e1, #3182ce); box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3); }
+        .footer { background: #2d3748; color: #a0aec0; padding: 30px; text-align: center; }
+        .footer-logo { font-size: 20px; font-weight: 700; color: #9f7aea; margin-bottom: 10px; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: #9f7aea; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        @media (max-width: 600px) {
+            .email-container { margin: 10px; border-radius: 12px; }
+            .header, .content { padding: 25px 20px; }
+            .process-steps, .facility-details { grid-template-columns: 1fr; }
+            .btn { display: block; margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">⚙️</div>
+                <h1>Processing in Progress</h1>
+                <p>Your e-waste is being safely processed</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello <strong th:text="${userName}">User</strong>! 🔄
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 30px;">Great news! Your e-waste has arrived at our certified processing facility and is currently being handled by our expert team using environmentally responsible methods.</p>
+            
+            <div class="status-section">
+                <div class="status-badge">⚙️ IN PROGRESS</div>
+            </div>
+            
+            <div class="progress-card">
+                <h3>🔄 Processing Progress</h3>
+                <div class="progress-bar-container">
+                    <div class="progress-bar"></div>
+                </div>
+                <div class="progress-text">60% Complete - Currently in Dismantling Phase</div>
+            </div>
+            
+            <div class="process-steps">
+                <div class="process-step completed">
+                    <div class="step-icon">📦</div>
+                    <div class="step-title">Received</div>
+                    <div class="step-status">✅ Completed</div>
+                </div>
+                <div class="process-step completed">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-title">Inspection</div>
+                    <div class="step-status">✅ Completed</div>
+                </div>
+                <div class="process-step active">
+                    <div class="step-icon">🔧</div>
+                    <div class="step-title">Dismantling</div>
+                    <div class="step-status">🔄 In Progress</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-icon">♻️</div>
+                    <div class="step-title">Recycling</div>
+                    <div class="step-status">⏳ Pending</div>
+                </div>
+            </div>
+            
+            <div th:if="${pickupPersonName}" class="pickup-person-card" style="background: linear-gradient(135deg, #f0fff4, #c6f6d5); border: 1px solid #9ae6b4; border-radius: 12px; padding: 25px; margin: 25px 0;">
+                <h4 style="color: #22543d; margin-bottom: 15px; display: flex; align-items: center;">
+                    <span style="margin-right: 8px;">👤</span>Your Pickup Person
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 12px; color: #2f855a; font-weight: 600;">Name</span>
+                        <span style="font-size: 14px; color: #22543d; font-weight: 500;" th:text="${pickupPersonName}">John Doe</span>
+                    </div>
+                    <div th:if="${pickupPersonPhone}" style="display: flex; flex-direction: column;">
+                        <span style="font-size: 12px; color: #2f855a; font-weight: 600;">Phone</span>
+                        <span style="font-size: 14px; color: #22543d; font-weight: 500;" th:text="${pickupPersonPhone}">+1 234-567-8900</span>
+                    </div>
+                    <div th:if="${pickupPersonEmail}" style="display: flex; flex-direction: column;">
+                        <span style="font-size: 12px; color: #2f855a; font-weight: 600;">Email</span>
+                        <span style="font-size: 14px; color: #22543d; font-weight: 500;" th:text="${pickupPersonEmail}">john.doe@company.com</span>
+                    </div>
+                    <div th:if="${scheduledDate}" style="display: flex; flex-direction: column;">
+                        <span style="font-size: 12px; color: #2f855a; font-weight: 600;">Scheduled Date</span>
+                        <span style="font-size: 14px; color: #22543d; font-weight: 500;" th:text="${scheduledDate}">Jan 22, 2024</span>
+                    </div>
+                    <div th:if="${timeSlot}" style="display: flex; flex-direction: column;">
+                        <span style="font-size: 12px; color: #2f855a; font-weight: 600;">Time Slot</span>
+                        <span style="font-size: 14px; color: #22543d; font-weight: 500;" th:text="${timeSlot}">10:00 AM - 12:00 PM</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="facility-info">
+                <h4>Processing Facility Details</h4>
+                <div class="facility-details">
+                    <div class="facility-detail">
+                        <div class="facility-detail-value" th:text="${requestId}">#12345</div>
+                        <div class="facility-detail-label">Request ID</div>
+                    </div>
+                    <div class="facility-detail">
+                        <div class="facility-detail-value">Facility A</div>
+                        <div class="facility-detail-label">Location</div>
+                    </div>
+                    <div class="facility-detail">
+                        <div class="facility-detail-value">2-3 Days</div>
+                        <div class="facility-detail-label">Est. Completion</div>
+                    </div>
+                    <div class="facility-detail">
+                        <div class="facility-detail-value">ISO 14001</div>
+                        <div class="facility-detail-label">Certified</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="environmental-impact">
+                <h4>Environmental Impact</h4>
+                <p>By choosing our e-waste processing service, you're helping recover valuable materials like gold, silver, copper, and rare earth elements while preventing toxic substances from contaminating our environment. Every device processed contributes to a more sustainable future!</p>
+            </div>
+            
+            <div class="cta-section">
+                <a href="http://localhost:5173/dashboard" class="btn">📊 View Live Updates</a>
+                <a href="mailto:support@ewaste.com" class="btn btn-secondary">📞 Contact Support</a>
+            </div>
+            
+            <p style="text-align: center;">We'll notify you as soon as processing is complete with your official disposal certificate! 📜</p>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-logo">♻️ E-Waste Management Portal</div>
+            <p>Advanced Processing for Maximum Environmental Benefit</p>
+            <div class="social-links">
+                <a href="#">Processing Standards</a> | 
+                <a href="#">Environmental Certifications</a> | 
+                <a href="#">Contact Support</a>
+            </div>
+            <p style="font-size: 12px; margin-top: 15px;">This is an automated message. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

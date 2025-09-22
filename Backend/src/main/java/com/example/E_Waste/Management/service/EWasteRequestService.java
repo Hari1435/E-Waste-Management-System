@@ -3,11 +3,13 @@ package com.example.E_Waste.Management.service;
 import com.example.E_Waste.Management.dto.EWasteRequestCreateDto;
 import com.example.E_Waste.Management.dto.EWasteRequestDto;
 import com.example.E_Waste.Management.dto.EWasteRequestUpdateDto;
+import com.example.E_Waste.Management.dto.RequestImageDto;
 import com.example.E_Waste.Management.entity.EWasteRequest;
 import com.example.E_Waste.Management.entity.RequestImage;
 import com.example.E_Waste.Management.entity.User;
 import com.example.E_Waste.Management.exception.ResourceNotFoundException;
 import com.example.E_Waste.Management.repository.EWasteRequestRepository;
+import com.example.E_Waste.Management.repository.PickupPersonRepository;
 import com.example.E_Waste.Management.repository.RequestImageRepository;
 import com.example.E_Waste.Management.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,7 @@ public class EWasteRequestService {
     private final RequestImageRepository requestImageRepository;
     private final UserRepository userRepository;
     private final CloudinaryService cloudinaryService;
+    private final PickupPersonRepository pickupPersonRepository;
     
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
@@ -321,6 +324,22 @@ public class EWasteRequestService {
         dto.setRejectionReason(request.getRejectionReason());
         dto.setScheduledDate(request.getScheduledDate());
         dto.setPickupPersonnel(request.getPickupPersonnel());
+        dto.setPickupPersonEmail(request.getPickupPersonEmail());
+        
+        // Fetch pickup person details if assigned
+        if (request.getPickupPersonEmail() != null && !request.getPickupPersonEmail().isEmpty()) {
+            try {
+                var pickupPersonOpt = pickupPersonRepository.findByEmail(request.getPickupPersonEmail());
+                if (pickupPersonOpt.isPresent()) {
+                    var pickupPerson = pickupPersonOpt.get();
+                    dto.setPickupPersonName(pickupPerson.getFullName());
+                    dto.setPickupPersonPhone(pickupPerson.getPhoneNumber());
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to fetch pickup person details for email: " + request.getPickupPersonEmail() + ", Error: " + e.getMessage());
+            }
+        }
+        
         dto.setAdminNotes(request.getAdminNotes());
         dto.setCreatedAt(request.getCreatedAt());
         dto.setUpdatedAt(request.getUpdatedAt());
@@ -345,5 +364,48 @@ public class EWasteRequestService {
         }
         
         return dto;
+    }
+
+    @Transactional
+    public void saveRequestImages(Long requestId, List<RequestImageDto> imageData, String userEmail) {
+        // Verify request exists and user has access
+        EWasteRequest request = eWasteRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+        
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        
+        if (!request.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized access to request");
+        }
+        
+        System.out.println("💾 Saving " + imageData.size() + " images for request ID: " + requestId);
+        
+        // First, delete any existing images for this request to avoid duplicates
+        List<RequestImage> existingImages = requestImageRepository.findByEWasteRequestOrderByCreatedAtAsc(request);
+        if (!existingImages.isEmpty()) {
+            System.out.println("🗑️ Removing " + existingImages.size() + " existing images for request ID: " + requestId);
+            requestImageRepository.deleteByEWasteRequest(request);
+        }
+        
+        // Create new RequestImage entities from the image data
+        List<RequestImage> requestImages = new ArrayList<>();
+        
+        for (RequestImageDto imageDto : imageData) {
+            RequestImage requestImage = new RequestImage();
+            requestImage.setEWasteRequest(request);
+            requestImage.setImagePath(imageDto.getUrl()); // Cloudinary URL
+            requestImage.setImageType(imageDto.getType()); // front, back, left_side, etc.
+            requestImage.setImageLabel(imageDto.getLabel()); // Front View, Back View, etc.
+            requestImage.setOriginalFilename(imageDto.getType() + "_view.jpg"); // Generate filename
+            requestImage.setFileSize(0L); // Size not available from Cloudinary URL
+            
+            requestImages.add(requestImage);
+            System.out.println("📸 Adding image: " + imageDto.getType() + " - " + imageDto.getLabel());
+        }
+        
+        // Save all new images
+        requestImageRepository.saveAll(requestImages);
+        System.out.println("✅ Successfully saved " + requestImages.size() + " images");
     }
 }

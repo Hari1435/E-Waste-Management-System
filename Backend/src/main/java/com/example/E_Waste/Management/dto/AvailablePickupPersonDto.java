@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AvailablePickupPersonDto {
     private Long id;
-    private String firstName;
-    private String lastName;
     private String fullName;
     private String email;
     private String phoneNumber;
@@ -27,9 +25,7 @@ public class AvailablePickupPersonDto {
     public static AvailablePickupPersonDto fromEntity(PickupPerson pickupPerson) {
         AvailablePickupPersonDto dto = new AvailablePickupPersonDto();
         dto.setId(pickupPerson.getId());
-        dto.setFirstName(pickupPerson.getFirstName());
-        dto.setLastName(pickupPerson.getLastName());
-        dto.setFullName(pickupPerson.getFirstName() + " " + pickupPerson.getLastName());
+        dto.setFullName(pickupPerson.getFullName());
         dto.setEmail(pickupPerson.getEmail());
         dto.setPhoneNumber(pickupPerson.getPhoneNumber());
         dto.setEmployeeId(pickupPerson.getEmployeeId());

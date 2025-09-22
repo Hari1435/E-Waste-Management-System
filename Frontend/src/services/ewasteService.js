@@ -319,6 +319,34 @@ class EWasteService {
       };
     }
   }
+
+  // Save request images with metadata
+  async saveRequestImages(requestId, imageData) {
+    try {
+      console.log('💾 Saving image metadata for request:', requestId);
+      console.log('📸 Image data being sent:', imageData);
+      console.log('📦 Full request payload:', { images: imageData });
+      
+      const response = await api.post(`/ewaste-requests/${requestId}/images`, {
+        images: imageData
+      });
+      return {
+        success: true,
+        data: response.data
+      };
+    } catch (error) {
+      console.error('❌ Error saving image metadata:', error);
+      console.error('📡 Response status:', error.response?.status);
+      console.error('📡 Response data:', error.response?.data);
+      console.error('📡 Response headers:', error.response?.headers);
+      
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Failed to save image metadata',
+        details: error.response?.data
+      };
+    }
+  }
 }
 
 export default new EWasteService();

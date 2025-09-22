@@ -128,8 +128,7 @@ public class EWasteRequest {
     
     public enum RequestStatus {
         PENDING, APPROVED, REJECTED, SCHEDULED, 
-        STARTED_TO_USER, ON_THE_WAY_TO_USER, PICKED_UP, ON_THE_WAY_BACK, 
-        COMPLETED, CANCELLED
+        STARTED, PICKED_UP, COMPLETED, CANCELLED
     }
     
     public enum TimeSlot {

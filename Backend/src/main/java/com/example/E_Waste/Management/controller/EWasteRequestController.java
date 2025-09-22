@@ -3,8 +3,12 @@ package com.example.E_Waste.Management.controller;
 import com.example.E_Waste.Management.dto.EWasteRequestCreateDto;
 import com.example.E_Waste.Management.dto.EWasteRequestDto;
 import com.example.E_Waste.Management.dto.EWasteRequestUpdateDto;
+import com.example.E_Waste.Management.dto.SaveImagesRequestDto;
 import com.example.E_Waste.Management.entity.EWasteRequest;
+import com.example.E_Waste.Management.entity.User;
 import com.example.E_Waste.Management.service.EWasteRequestService;
+import com.example.E_Waste.Management.service.EmailService;
+import com.example.E_Waste.Management.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,6 +34,8 @@ import java.util.Map;
 public class EWasteRequestController {
     
     private final EWasteRequestService eWasteRequestService;
+    private final EmailService emailService;
+    private final UserService userService;
     
     @PostMapping
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
@@ -39,6 +45,42 @@ public class EWasteRequestController {
         
         try {
             EWasteRequestDto createdRequest = eWasteRequestService.createRequest(createDto, authentication.getName());
+            
+            // Send admin notification email directly to ahsk321@gmail.com
+            try {
+                System.out.println("🔔 Attempting to send admin notification email...");
+                User requestUser = userService.findByEmail(authentication.getName())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+                System.out.println("✓ Found request user: " + requestUser.getEmail());
+                
+                // Send directly to the known admin email
+                String adminEmail = "ahsk321@gmail.com";
+                System.out.println("✓ Sending notification to admin: " + adminEmail);
+                
+                boolean emailSent = emailService.sendAdminNewRequestNotification(
+                    adminEmail,
+                    requestUser.getName(),
+                    requestUser.getEmail(),
+                    createdRequest.getId().toString(),
+                    createdRequest.getDeviceType(),
+                    createdRequest.getBrand(),
+                    createdRequest.getModel(),
+                    createdRequest.getCondition(),
+                    createdRequest.getPickupAddress(),
+                    createdRequest.getCreatedAt().toString(),
+                    requestUser.getPhone()
+                );
+                
+                if (emailSent) {
+                    System.out.println("✅ Admin notification email sent successfully to " + adminEmail);
+                } else {
+                    System.err.println("❌ Admin notification email failed to send to " + adminEmail);
+                }
+            } catch (Exception emailError) {
+                System.err.println("❌ Failed to send admin notification email: " + emailError.getMessage());
+                emailError.printStackTrace();
+                // Don't fail the request creation if email fails
+            }
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -55,54 +97,6 @@ public class EWasteRequestController {
         }
     }
     
-    @PostMapping("/{requestId}/images")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<Map<String, Object>> uploadImages(
-            @PathVariable Long requestId,
-            @RequestParam("images") List<MultipartFile> images,
-            Authentication authentication) {
-        
-        try {
-            System.out.println("📸 Image upload request for request ID: " + requestId);
-            System.out.println("📷 Number of images: " + (images != null ? images.size() : 0));
-            System.out.println("👤 User: " + authentication.getName());
-            
-            if (images == null || images.isEmpty()) {
-                Map<String, Object> response = new HashMap<>();
-                response.put("success", false);
-                response.put("message", "No images provided");
-                return ResponseEntity.badRequest().body(response);
-            }
-            
-            EWasteRequestDto updatedRequest = eWasteRequestService.uploadImages(requestId, images, authentication.getName());
-            
-            System.out.println("✅ Images uploaded successfully for request: " + requestId);
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "Images uploaded successfully");
-            response.put("data", updatedRequest);
-            
-            return ResponseEntity.ok(response);
-        } catch (IOException e) {
-            System.err.println("❌ Image upload IOException for request " + requestId + ": " + e.getMessage());
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", false);
-            response.put("message", "Failed to upload images: " + e.getMessage());
-            
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        } catch (Exception e) {
-            System.err.println("❌ Image upload general exception for request " + requestId + ": " + e.getMessage());
-            e.printStackTrace();
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", false);
-            response.put("message", "Failed to upload images: " + e.getMessage());
-            
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
-    }
     
     @GetMapping("/my-requests")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN') or hasRole('PICKUP_PERSON')")
@@ -440,6 +434,93 @@ public class EWasteRequestController {
             response.put("message", "Failed to fetch summary: " + e.getMessage());
             
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    // Test endpoint to verify mapping works
+    @GetMapping("/{id}/images/test")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> testImageEndpoint(@PathVariable("id") Long requestId) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Image endpoint mapping is working for request ID: " + requestId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/images")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> saveRequestImages(
+            @PathVariable("id") Long requestId,
+            @Valid @RequestBody SaveImagesRequestDto saveImagesRequest,
+            Authentication authentication) {
+        try {
+            System.out.println("🖼️ === IMAGE SAVE ENDPOINT REACHED ===");
+            System.out.println("🖼️ Saving images for request ID: " + requestId);
+            System.out.println("📸 Request body: " + saveImagesRequest);
+            System.out.println("📸 Image data: " + saveImagesRequest.getImages());
+            System.out.println("👤 User: " + (authentication != null ? authentication.getName() : "null"));
+            
+            if (saveImagesRequest.getImages() == null || saveImagesRequest.getImages().isEmpty()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "No images provided");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            eWasteRequestService.saveRequestImages(requestId, saveImagesRequest.getImages(), authentication.getName());
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Images saved successfully");
+            
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            System.err.println("❌ Validation error: " + e.getMessage());
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Validation error: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        } catch (Exception e) {
+            System.err.println("❌ Error saving images: " + e.getMessage());
+            e.printStackTrace();
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Failed to save images: " + e.getMessage());
+            
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    /**
+     * Debug endpoint to test pickup person details in request response
+     */
+    @GetMapping("/debug/{requestId}/pickup-person")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> debugPickupPersonDetails(
+            @PathVariable Long requestId,
+            Authentication authentication) {
+        
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            EWasteRequestDto request = eWasteRequestService.getRequestById(requestId, authentication.getName());
+            
+            response.put("success", true);
+            response.put("requestId", request.getId());
+            response.put("pickupPersonnel", request.getPickupPersonnel());
+            response.put("pickupPersonEmail", request.getPickupPersonEmail());
+            response.put("pickupPersonName", request.getPickupPersonName());
+            response.put("pickupPersonPhone", request.getPickupPersonPhone());
+            response.put("status", request.getStatus());
+            response.put("message", "Pickup person details retrieved successfully");
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Failed to fetch pickup person details: " + e.getMessage());
+            
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 }

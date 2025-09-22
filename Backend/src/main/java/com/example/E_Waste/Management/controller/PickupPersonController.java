@@ -11,6 +11,7 @@ import com.example.E_Waste.Management.entity.EWasteRequest;
 import com.example.E_Waste.Management.repository.EWasteRequestRepository;
 import com.example.E_Waste.Management.service.PickupPersonService;
 import com.example.E_Waste.Management.service.AdminRequestService;
+import com.example.E_Waste.Management.service.EmailService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,9 @@ public class PickupPersonController {
     
     @Autowired
     private EWasteRequestRepository eWasteRequestRepository;
+    
+    @Autowired
+    private EmailService emailService;
     
     @PostMapping("/register")
     @PreAuthorize("hasRole('ADMIN')")
@@ -173,36 +177,34 @@ public class PickupPersonController {
         }
     }
     
-    @PutMapping("/{id}/pickup-status/{requestId}")
+    @PutMapping("/pickup/{requestId}/status")
     @PreAuthorize("hasRole('PICKUP_PERSON') or hasRole('ADMIN')")
     public ResponseEntity<?> updatePickupStatus(
-            @PathVariable Long id,
             @PathVariable Long requestId,
             @RequestBody Map<String, String> statusUpdate,
             Authentication authentication) {
         try {
-            // Verify the pickup person exists and get their name
-            PickupPersonResponseDto pickupPerson = pickupPersonService.getPickupPersonById(id)
+            // Get the authenticated user's details
+            String authenticatedUserEmail = authentication.getName();
+            
+            // Find the pickup person by email
+            PickupPersonResponseDto pickupPerson = pickupPersonService.getPickupPersonByEmail(authenticatedUserEmail)
                 .orElseThrow(() -> new RuntimeException("Pickup person not found"));
-            String pickupPersonName = pickupPerson.getFirstName() + " " + pickupPerson.getLastName();
+            String pickupPersonName = pickupPerson.getFullName();
             
             // Create update DTO
             AdminRequestUpdateDto updateDto = new AdminRequestUpdateDto();
             updateDto.setRequestId(requestId);
             
             String status = statusUpdate.get("status");
-            if ("STARTED_TO_USER".equals(status)) {
-                updateDto.setStatus(EWasteRequest.RequestStatus.STARTED_TO_USER);
-            } else if ("ON_THE_WAY_TO_USER".equals(status)) {
-                updateDto.setStatus(EWasteRequest.RequestStatus.ON_THE_WAY_TO_USER);
+            if ("STARTED".equals(status)) {
+                updateDto.setStatus(EWasteRequest.RequestStatus.STARTED);
             } else if ("PICKED_UP".equals(status)) {
                 updateDto.setStatus(EWasteRequest.RequestStatus.PICKED_UP);
-            } else if ("ON_THE_WAY_BACK".equals(status)) {
-                updateDto.setStatus(EWasteRequest.RequestStatus.ON_THE_WAY_BACK);
             } else if ("COMPLETED".equals(status)) {
                 updateDto.setStatus(EWasteRequest.RequestStatus.COMPLETED);
             } else {
-                return ResponseEntity.badRequest().body(Map.of("error", "Invalid status. Allowed statuses: STARTED_TO_USER, ON_THE_WAY_TO_USER, PICKED_UP, ON_THE_WAY_BACK, COMPLETED"));
+                return ResponseEntity.badRequest().body(Map.of("error", "Invalid status. Allowed statuses: STARTED, PICKED_UP, COMPLETED"));
             }
             
             if (statusUpdate.containsKey("notes")) {
@@ -235,6 +237,54 @@ public class PickupPersonController {
     public ResponseEntity<?> assignPickupPerson(@Valid @RequestBody PickupAssignmentDto assignmentDto) {
         try {
             AdminRequestResponseDto updatedRequest = pickupPersonService.assignPickupPerson(assignmentDto);
+            
+            // Send email notifications after successful assignment
+            try {
+                // Get the request details
+                EWasteRequest request = eWasteRequestRepository.findById(assignmentDto.getRequestId())
+                    .orElseThrow(() -> new RuntimeException("Request not found"));
+                
+                // Get pickup person details
+                PickupPersonResponseDto pickupPersonDto = pickupPersonService.getPickupPersonById(assignmentDto.getPickupPersonId())
+                    .orElseThrow(() -> new RuntimeException("Pickup person not found"));
+                
+                // Send pickup person assignment notification
+                emailService.sendPickupPersonAssignmentNotification(
+                    pickupPersonDto.getEmail(),
+                    pickupPersonDto.getFullName(),
+                    request.getId().toString(),
+                    request.getUser().getName(),
+                    request.getUser().getPhone(),
+                    request.getUser().getEmail(),
+                    request.getDeviceType(),
+                    request.getBrand(),
+                    request.getModel(),
+                    request.getPickupAddress(),
+                    assignmentDto.getScheduledDate() != null ? assignmentDto.getScheduledDate().toString() : "",
+                    "", // timeSlot not available in PickupAssignmentDto
+                    assignmentDto.getSpecialInstructions() != null ? assignmentDto.getSpecialInstructions() : ""
+                );
+                
+                // Send user notification with pickup person details
+                emailService.sendPickupPersonAssignedEmail(
+                    request.getUser().getEmail(),
+                    request.getUser().getName(),
+                    request.getId().toString(),
+                    request.getDeviceType(),
+                    pickupPersonDto.getFullName(),
+                    pickupPersonDto.getPhoneNumber(),
+                    pickupPersonDto.getEmail(),
+                    assignmentDto.getScheduledDate() != null ? assignmentDto.getScheduledDate().toString() : "",
+                    "", // timeSlot not available in PickupAssignmentDto
+                    request.getPickupAddress(),
+                    assignmentDto.getSpecialInstructions() != null ? assignmentDto.getSpecialInstructions() : ""
+                );
+                
+            } catch (Exception emailError) {
+                System.err.println("Failed to send pickup assignment notification emails: " + emailError.getMessage());
+                // Don't fail the assignment if email fails
+            }
+            
             return ResponseEntity.ok(updatedRequest);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));

@@ -25,6 +25,9 @@ public class UserService {
     @Autowired
     private OtpService otpService;
     
+    @Autowired
+    private EmailService emailService;
+    
     public User registerUser(UserRegistrationDto registrationDto) {
         if (userRepository.existsByEmail(registrationDto.getEmail())) {
             throw new RuntimeException("Email is already in use!");
@@ -48,7 +51,18 @@ public class UserService {
         user.setRole(User.Role.USER); // Only USER role can be registered via API
         user.setEmailVerified(true); // Mark as verified since OTP was verified
         
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        
+        // Send welcome email asynchronously
+        try {
+            emailService.sendUserWelcomeEmail(savedUser.getEmail(), savedUser.getName());
+            System.out.println("✅ Welcome email triggered for user: " + savedUser.getEmail());
+        } catch (Exception e) {
+            System.err.println("⚠️ Welcome email failed for user: " + savedUser.getEmail() + ", Error: " + e.getMessage());
+            // Don't fail the registration if email fails
+        }
+        
+        return savedUser;
     }
     
     // Method to create admin user (for database seeding or manual creation)
@@ -137,5 +151,15 @@ public class UserService {
     public User findById(Long userId) {
         return userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+    
+    public List<User> findAllAdmins() {
+        // Search for users with ADMIN role (enum is stored as string)
+        List<User> admins = userRepository.findByRole("ADMIN");
+        System.out.println("🔍 Searching for admins - found " + admins.size() + " admin users");
+        if (!admins.isEmpty()) {
+            System.out.println("📧 Admin emails found: " + admins.stream().map(User::getEmail).toList());
+        }
+        return admins;
     }
 }

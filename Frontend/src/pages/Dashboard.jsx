@@ -13,9 +13,12 @@ import {
   User,
   Recycle,
   Trash2,
-  Eye
+  Eye,
+  Award,
+  Download
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import CertificateGenerator from '../components/CertificateGenerator';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
@@ -25,6 +28,7 @@ const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [requests, setRequests] = useState([]);
   const [stats, setStats] = useState([]);
+  const [showCertificate, setShowCertificate] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -197,6 +201,59 @@ const Dashboard = () => {
           ))}
         </div>
 
+        {/* Certificate Generation Section */}
+        {(() => {
+          const completedCount = parseInt(stats.find(s => s.title === 'Completed')?.value || '0');
+          return completedCount >= 5 ? (
+            <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl shadow-sm border border-green-200 mb-6 sm:mb-8">
+              <div className="p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center space-x-4 mb-4 sm:mb-0">
+                    <div className="p-3 bg-green-600 rounded-full">
+                      <Award className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-green-800">🎉 Achievement Unlocked!</h3>
+                      <p className="text-green-700">
+                        You've completed <span className="font-bold">{completedCount}</span> e-waste requests successfully!
+                      </p>
+                      <p className="text-sm text-green-600 mt-1">
+                        Generate your Environmental Achievement Certificate
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowCertificate(true)}
+                    className="flex items-center space-x-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium"
+                  >
+                    <Download className="h-5 w-5" />
+                    <span>Generate Certificate</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : completedCount >= 3 ? (
+            <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl shadow-sm border border-yellow-200 mb-6 sm:mb-8">
+              <div className="p-4 sm:p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="p-3 bg-yellow-500 rounded-full">
+                    <Award className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-yellow-800">Almost There! 🌟</h3>
+                    <p className="text-yellow-700">
+                      You've completed <span className="font-bold">{completedCount}</span> out of 5 requests.
+                    </p>
+                    <p className="text-sm text-yellow-600 mt-1">
+                      Complete {5 - completedCount} more to unlock your Environmental Achievement Certificate!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null;
+        })()}
+
         {/* Recent Requests */}
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200">
           <div className="p-4 sm:p-6 border-b border-neutral-200">
@@ -273,6 +330,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Certificate Modal */}
+      {showCertificate && (
+        <CertificateGenerator
+          completedRequests={parseInt(stats.find(s => s.title === 'Completed')?.value || '0')}
+          onClose={() => setShowCertificate(false)}
+        />
+      )}
     </div>
   );
 };

@@ -2,6 +2,7 @@ package com.example.E_Waste.Management.service;
 
 import com.example.E_Waste.Management.dto.PickupPersonRegistrationDto;
 import com.example.E_Waste.Management.dto.PickupPersonResponseDto;
+import com.example.E_Waste.Management.dto.PickupPersonProfileUpdateDto;
 import com.example.E_Waste.Management.dto.AvailablePickupPersonDto;
 import com.example.E_Waste.Management.dto.PickupAssignmentDto;
 import com.example.E_Waste.Management.dto.AdminRequestResponseDto;
@@ -10,6 +11,7 @@ import com.example.E_Waste.Management.entity.EWasteRequest;
 import com.example.E_Waste.Management.entity.User;
 import com.example.E_Waste.Management.repository.PickupPersonRepository;
 import com.example.E_Waste.Management.repository.EWasteRequestRepository;
+import com.example.E_Waste.Management.repository.UserRepository;
 import com.example.E_Waste.Management.service.AdminRequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,8 +32,10 @@ public class PickupPersonService implements UserDetailsService {
     
     private final PickupPersonRepository pickupPersonRepository;
     private final EWasteRequestRepository eWasteRequestRepository;
+    private final UserRepository userRepository;
     private final AdminRequestService adminRequestService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
     
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
@@ -51,9 +55,11 @@ public class PickupPersonService implements UserDetailsService {
             throw new RuntimeException("Employee ID already exists");
         }
         
+        // Store plain text password for email before encoding
+        String plainTextPassword = registrationDto.getPassword();
+        
         PickupPerson pickupPerson = new PickupPerson();
-        pickupPerson.setFirstName(registrationDto.getFirstName());
-        pickupPerson.setLastName(registrationDto.getLastName());
+        pickupPerson.setFullName(registrationDto.getFullName());
         pickupPerson.setEmail(registrationDto.getEmail());
         pickupPerson.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
         pickupPerson.setPhoneNumber(registrationDto.getPhoneNumber());
@@ -64,6 +70,31 @@ public class PickupPersonService implements UserDetailsService {
         pickupPerson.setCreatedByAdminId(adminId);
         
         PickupPerson savedPickupPerson = pickupPersonRepository.save(pickupPerson);
+        
+        // Send welcome email with login credentials
+        try {
+            // Get admin name for the email
+            String adminName = "Admin";
+            if (adminId != null) {
+                Optional<User> admin = userRepository.findById(adminId);
+                if (admin.isPresent()) {
+                    adminName = admin.get().getName();
+                }
+            }
+            
+            emailService.sendPickupPersonWelcomeEmail(
+                savedPickupPerson.getEmail(),
+                savedPickupPerson.getFullName(),
+                plainTextPassword,
+                savedPickupPerson.getEmployeeId(),
+                savedPickupPerson.getPhoneNumber(),
+                adminName
+            );
+        } catch (Exception e) {
+            // Log the error but don't fail the registration
+            System.err.println("Failed to send welcome email to pickup person: " + e.getMessage());
+        }
+        
         return PickupPersonResponseDto.fromEntity(savedPickupPerson);
     }
     
@@ -96,6 +127,10 @@ public class PickupPersonService implements UserDetailsService {
     public Optional<PickupPersonResponseDto> getPickupPersonByEmail(String email) {
         return pickupPersonRepository.findByEmail(email)
                 .map(PickupPersonResponseDto::fromEntity);
+    }
+    
+    public Optional<PickupPerson> findByEmail(String email) {
+        return pickupPersonRepository.findByEmail(email);
     }
     
     @Transactional
@@ -134,8 +169,7 @@ public class PickupPersonService implements UserDetailsService {
             throw new RuntimeException("Employee ID already exists");
         }
         
-        pickupPerson.setFirstName(updateDto.getFirstName());
-        pickupPerson.setLastName(updateDto.getLastName());
+        pickupPerson.setFullName(updateDto.getFullName());
         pickupPerson.setEmail(updateDto.getEmail());
         pickupPerson.setPhoneNumber(updateDto.getPhoneNumber());
         pickupPerson.setEmployeeId(updateDto.getEmployeeId());
@@ -191,7 +225,7 @@ public class PickupPersonService implements UserDetailsService {
         // Update request with pickup assignment
         request.setStatus(EWasteRequest.RequestStatus.SCHEDULED);
         request.setScheduledDate(assignmentDto.getScheduledDate());
-        request.setPickupPersonnel(pickupPerson.getFirstName() + " " + pickupPerson.getLastName());
+        request.setPickupPersonnel(pickupPerson.getFullName());
         request.setPickupPersonEmail(pickupPerson.getEmail());
         request.setAdminNotes(assignmentDto.getAdminNotes());
         
@@ -221,5 +255,24 @@ public class PickupPersonService implements UserDetailsService {
     
     public long getActivePickupPersonsCount() {
         return pickupPersonRepository.countByStatus(PickupPerson.PickupPersonStatus.ACTIVE);
+    }
+    
+    @Transactional
+    public PickupPersonResponseDto updateProfile(String email, PickupPersonProfileUpdateDto profileDto) {
+        PickupPerson pickupPerson = pickupPersonRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Pickup person not found with email: " + email));
+        
+        // Update profile fields
+        pickupPerson.setFullName(profileDto.getFullName());
+        pickupPerson.setPhoneNumber(profileDto.getPhoneNumber());
+        pickupPerson.setVehicleNumber(profileDto.getVehicleNumber());
+        pickupPerson.setLicenseNumber(profileDto.getLicenseNumber());
+        pickupPerson.setAddress(profileDto.getAddress());
+        pickupPerson.setEmergencyContact(profileDto.getEmergencyContact());
+        pickupPerson.setEmergencyPhone(profileDto.getEmergencyPhone());
+        pickupPerson.setUpdatedAt(LocalDateTime.now());
+        
+        PickupPerson savedPerson = pickupPersonRepository.save(pickupPerson);
+        return PickupPersonResponseDto.fromEntity(savedPerson);
     }
 }

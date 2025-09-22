@@ -117,7 +117,11 @@ class AuthService {
 
   isPickupPerson() {
     const user = this.getCurrentUser();
-    return user?.role === 'PICKUP_PERSON' || user?.role === 'ROLE_PICKUP_PERSON';
+    // Check role field and also check if user has pickup person specific fields
+    const hasPickupPersonRole = user?.role === 'PICKUP_PERSON' || user?.role === 'ROLE_PICKUP_PERSON';
+    const hasPickupPersonFields = user?.employeeId !== undefined || user?.availability !== undefined;
+    
+    return hasPickupPersonRole || hasPickupPersonFields;
   }
 }
 

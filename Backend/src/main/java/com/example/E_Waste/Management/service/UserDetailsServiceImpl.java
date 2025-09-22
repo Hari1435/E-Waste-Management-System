@@ -45,7 +45,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         Optional<PickupPerson> pickupPersonOpt = pickupPersonRepository.findByEmail(email);
         if (pickupPersonOpt.isPresent()) {
             PickupPerson pickupPerson = pickupPersonOpt.get();
-            System.out.println("✅ Pickup person found: " + pickupPerson.getFirstName() + " " + pickupPerson.getLastName() + " (ID: " + pickupPerson.getId() + ")");
+            System.out.println("✅ Pickup person found: " + pickupPerson.getFullName() + " (ID: " + pickupPerson.getId() + ")");
             System.out.println("🔑 Stored password hash starts with: " + 
                 (pickupPerson.getPassword() != null ? pickupPerson.getPassword().substring(0, Math.min(10, pickupPerson.getPassword().length())) + "..." : "null"));
             

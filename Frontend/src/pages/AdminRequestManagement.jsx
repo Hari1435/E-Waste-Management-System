@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Package, 
   Calendar, 
@@ -18,14 +19,22 @@ import toast from 'react-hot-toast';
 import adminService from '../services/adminService';
 import PickupPersonSelector from '../components/PickupPersonSelector';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import ImageModal from '../components/ImageModal';
 
 const AdminRequestManagement = () => {
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showPickupSelector, setShowPickupSelector] = useState(false);
   const [requestToAssign, setRequestToAssign] = useState(null);
+  const [modalImage, setModalImage] = useState(null);
+
+  // Debug modal state
+  React.useEffect(() => {
+    console.log('🔍 Admin modalImage state:', modalImage);
+  }, [modalImage]);
   const [filters, setFilters] = useState({
     status: '',
     deviceType: '',
@@ -107,10 +116,9 @@ const AdminRequestManagement = () => {
           response = await adminService.approveRequest(requestId);
           break;
         case 'REJECTED':
-          const reason = prompt('Please enter rejection reason:');
-          if (!reason) return;
-          response = await adminService.rejectRequest(requestId, reason);
-          break;
+          // Navigate to rejection page instead of using prompt
+          navigate(`/admin/requests/${requestId}/reject`);
+          return; // Exit early since we're navigating away
         case 'SCHEDULED':
           const scheduleData = await promptScheduleData();
           if (!scheduleData) return;
@@ -330,10 +338,6 @@ const AdminRequestManagement = () => {
               <h2 className="text-lg font-semibold text-primary-900">
                 Requests ({requests.length})
               </h2>
-              <button className="flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </button>
             </div>
           </div>
           
@@ -504,14 +508,28 @@ const AdminRequestManagement = () => {
                       <span className="text-neutral-500">Type:</span>
                       <span className="ml-2 text-neutral-900">{selectedRequest.deviceType}</span>
                     </div>
+                    {selectedRequest.model && (
+                      <div>
+                        <span className="text-neutral-500">Model:</span>
+                        <span className="ml-2 text-neutral-900">{selectedRequest.model}</span>
+                      </div>
+                    )}
                     <div>
                       <span className="text-neutral-500">Condition:</span>
-                      <span className="ml-2 text-neutral-900">{selectedRequest.condition}</span>
+                      <span className="ml-2 text-neutral-900">
+                        {selectedRequest.condition?.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </span>
                     </div>
                     <div>
-                      <span className="text-neutral-500">Age:</span>
-                      <span className="ml-2 text-neutral-900">{selectedRequest.age}</span>
+                      <span className="text-neutral-500">Quantity:</span>
+                      <span className="ml-2 text-neutral-900">{selectedRequest.quantity || 1}</span>
                     </div>
+                    {selectedRequest.age && (
+                      <div>
+                        <span className="text-neutral-500">Age:</span>
+                        <span className="ml-2 text-neutral-900">{selectedRequest.age}</span>
+                      </div>
+                    )}
                   </div>
                   {selectedRequest.description && (
                     <div className="mt-3">
@@ -533,9 +551,34 @@ const AdminRequestManagement = () => {
                       <span className="text-neutral-500">Email:</span>
                       <span className="ml-2 text-neutral-900">{selectedRequest.userEmail}</span>
                     </div>
+                  </div>
+                </div>
+
+                {/* Pickup Details */}
+                <div>
+                  <h4 className="font-medium text-neutral-900 mb-3">Pickup Information</h4>
+                  <div className="space-y-2 text-sm">
                     <div>
-                      <span className="text-neutral-500">Address:</span>
-                      <span className="ml-2 text-neutral-900">{selectedRequest.address}</span>
+                      <span className="text-neutral-500">Pickup Address:</span>
+                      <p className="mt-1 text-neutral-900">{selectedRequest.pickupAddress || selectedRequest.address || 'Not provided'}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      {selectedRequest.preferredDate && (
+                        <div>
+                          <span className="text-neutral-500">Preferred Date:</span>
+                          <span className="ml-2 text-neutral-900">
+                            {new Date(selectedRequest.preferredDate).toLocaleDateString()}
+                          </span>
+                        </div>
+                      )}
+                      {selectedRequest.timeSlot && (
+                        <div>
+                          <span className="text-neutral-500">Time Slot:</span>
+                          <span className="ml-2 text-neutral-900">
+                            {selectedRequest.timeSlot?.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -543,15 +586,31 @@ const AdminRequestManagement = () => {
                 {/* Images */}
                 {selectedRequest.imageUrls && selectedRequest.imageUrls.length > 0 && (
                   <div>
-                    <h4 className="font-medium text-neutral-900 mb-3">Images</h4>
+                    <h4 className="font-medium text-neutral-900 mb-3">Images ({selectedRequest.imageUrls.length})</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {selectedRequest.imageUrls.map((url, index) => (
-                        <img
-                          key={index}
-                          src={url}
-                          alt={`Device ${index + 1}`}
-                          className="w-full h-32 object-cover rounded-lg border border-neutral-200"
-                        />
+                        <div 
+                          key={index} 
+                          className="relative group cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            console.log('🖼️ Admin modal image clicked:', url);
+                            setModalImage({
+                              url: url,
+                              label: `Device Image ${index + 1}`,
+                              type: `device_image_${index + 1}`
+                            });
+                          }}
+                        >
+                          <img
+                            src={url}
+                            alt={`Device ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg border border-neutral-200 hover:opacity-90 transition-all duration-200 hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center rounded-lg">
+                            <Eye className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -584,6 +643,22 @@ const AdminRequestManagement = () => {
             requestLocation={requestToAssign.pickupAddress || requestToAssign.address}
           />
         )}
+
+        {/* Debug info */}
+        {modalImage && (
+          <div className="fixed bottom-4 right-4 bg-red-600 text-white p-2 rounded text-xs z-[70]">
+            Admin Modal State: Active
+          </div>
+        )}
+
+        {/* Image Modal */}
+        <ImageModal
+          isOpen={!!modalImage}
+          onClose={() => setModalImage(null)}
+          imageUrl={modalImage?.url}
+          imageLabel={modalImage?.label}
+          imageType={modalImage?.type}
+        />
       </div>
     </div>
   );

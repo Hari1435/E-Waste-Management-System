@@ -4,11 +4,16 @@ import { useLocation } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Package, CheckCircle, AlertCircle, Truck, User, Eye } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import DetailedRequestView from '../components/DetailedRequestView';
+import { pickupOTPService } from '../services/pickupOTPService';
+import OTPModal from '../components/OTPModal';
 import toast from 'react-hot-toast';
 
 const PickupPersonDashboard = () => {
   const { user } = useAuth();
   const location = useLocation();
+  
+  // Debug: Log user data to see available fields
+  console.log('Pickup Person User Data:', user);
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -19,6 +24,9 @@ const PickupPersonDashboard = () => {
     pending: 0,
     inProgress: 0
   });
+  const [updatingStatus, setUpdatingStatus] = useState(null);
+  const [showOTPModal, setShowOTPModal] = useState(false);
+  const [otpRequestData, setOtpRequestData] = useState(null);
 
   useEffect(() => {
     fetchPickups();
@@ -44,7 +52,7 @@ const PickupPersonDashboard = () => {
         const completed = data.filter(p => p.status === 'COMPLETED').length;
         const pending = data.filter(p => p.status === 'SCHEDULED').length;
         const inProgress = data.filter(p => 
-          ['STARTED_TO_USER', 'ON_THE_WAY_TO_USER', 'PICKED_UP', 'ON_THE_WAY_BACK'].includes(p.status)
+          ['STARTED', 'PICKED_UP'].includes(p.status)
         ).length;
         
         setStats({ totalAssigned, completed, pending, inProgress });
@@ -63,29 +71,101 @@ const PickupPersonDashboard = () => {
     }
   };
 
-  const updatePickupStatus = async (requestId, newStatus) => {
+  const updatePickupStatus = async (pickupId, newStatus) => {
+    // Find the pickup request
+    const pickup = pickups.find(p => p.id === pickupId);
+    if (!pickup) {
+      toast.error('Pickup request not found');
+      return;
+    }
+
+    // Check if OTP verification is required
+    try {
+      console.log('Checking OTP requirement for:', pickup.status, '->', newStatus);
+      const otpCheck = await pickupOTPService.checkOTPRequired(pickup.status, newStatus);
+      console.log('OTP check result:', otpCheck);
+      
+      if (otpCheck.otpRequired) {
+        console.log('OTP required - generating OTP and showing modal');
+        // Generate OTP first
+        try {
+          const otpResult = await pickupOTPService.generateOTP(pickupId, user.id);
+          console.log('OTP generated successfully:', otpResult);
+          
+          // Show OTP modal for verification
+          setOtpRequestData({
+            pickupId,
+            newStatus,
+            pickup
+          });
+          setShowOTPModal(true);
+          toast.success('OTP sent to customer email');
+          return;
+        } catch (otpError) {
+          console.error('Error generating OTP:', otpError);
+          toast.error('Failed to generate OTP. Please try again.');
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('Error checking OTP requirement:', error);
+      toast.error('Error checking OTP requirement');
+      return;
+    }
+
+    // Proceed with normal status update
+    await performStatusUpdate(pickupId, newStatus);
+  };
+
+  const performStatusUpdate = async (pickupId, newStatus) => {
+    setUpdatingStatus(pickupId);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8080/api/pickup-persons/${user.id}/pickup-status/${requestId}`, {
+      console.log('Updating pickup status:', { pickupId, newStatus });
+      
+      const response = await fetch(`http://localhost:8080/api/pickup-persons/pickup/${pickupId}/status`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({ status: newStatus })
       });
 
+      console.log('Status update response:', response.status, response.statusText);
+
       if (response.ok) {
-        toast.success(`Pickup ${newStatus.toLowerCase().replace('_', ' ')}`);
+        toast.success(`Pickup status updated to ${newStatus.replace('_', ' ')}`);
         fetchPickups(); // Refresh the list
       } else {
-        toast.error('Failed to update pickup status');
+        const errorText = await response.text();
+        console.error('Status update error response:', errorText);
+        
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = { message: errorText };
+        }
+        
+        toast.error(errorData.message || errorData.error || 'Failed to update pickup status');
       }
     } catch (error) {
       console.error('Error updating pickup status:', error);
-      toast.error('Network error');
+      toast.error('Failed to update pickup status');
+    } finally {
+      setUpdatingStatus(null);
     }
   };
+
+  const handleOTPVerification = async (verified) => {
+    if (verified && otpRequestData) {
+      setShowOTPModal(false);
+      await performStatusUpdate(otpRequestData.pickupId, otpRequestData.newStatus);
+      setOtpRequestData(null);
+    }
+  };
+
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -95,20 +175,14 @@ const PickupPersonDashboard = () => {
         return 'bg-blue-100 text-blue-800';
       case 'SCHEDULED':
         return 'bg-purple-100 text-purple-800';
-      case 'STARTED_TO_USER':
+      case 'STARTED':
         return 'bg-indigo-100 text-indigo-800';
-      case 'ON_THE_WAY_TO_USER':
-        return 'bg-cyan-100 text-cyan-800';
       case 'PICKED_UP':
-        return 'bg-teal-100 text-teal-800';
-      case 'ON_THE_WAY_BACK':
         return 'bg-emerald-100 text-emerald-800';
       case 'COMPLETED':
         return 'bg-green-100 text-green-800';
       case 'REJECTED':
         return 'bg-red-100 text-red-800';
-      case 'CANCELLED':
-        return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -138,32 +212,25 @@ const PickupPersonDashboard = () => {
   };
 
   const getNextStatus = (currentStatus) => {
-    switch (currentStatus) {
-      case 'SCHEDULED':
-        return { status: 'STARTED_TO_USER', label: 'Start Journey to User' };
-      case 'STARTED_TO_USER':
-        return { status: 'ON_THE_WAY_TO_USER', label: 'On the Way to User' };
-      case 'ON_THE_WAY_TO_USER':
-        return { status: 'PICKED_UP', label: 'Mark as Picked Up' };
-      case 'PICKED_UP':
-        return { status: 'ON_THE_WAY_BACK', label: 'On the Way Back' };
-      case 'ON_THE_WAY_BACK':
-        return { status: 'COMPLETED', label: 'Mark as Completed' };
-      default:
-        return null;
-    }
+    const statusFlow = {
+      'SCHEDULED': { status: 'STARTED', label: 'Start', fullLabel: 'Start Pickup' },
+      'STARTED': { status: 'PICKED_UP', label: 'Pick Up', fullLabel: 'Mark as Picked Up' },
+      'PICKED_UP': { status: 'COMPLETED', label: 'Complete', fullLabel: 'Mark as Completed' }
+    };
+    
+    return statusFlow[currentStatus] || null;
   };
 
   const formatStatusDisplay = (status) => {
     switch (status) {
-      case 'STARTED_TO_USER':
-        return 'Started to User Location';
-      case 'ON_THE_WAY_TO_USER':
-        return 'On the Way to User';
+      case 'SCHEDULED':
+        return 'Scheduled';
+      case 'STARTED':
+        return 'Started';
       case 'PICKED_UP':
-        return 'Items Picked Up';
-      case 'ON_THE_WAY_BACK':
-        return 'On the Way Back';
+        return 'Picked Up';
+      case 'COMPLETED':
+        return 'Completed';
       default:
         return status.replace('_', ' ');
     }
@@ -271,23 +338,21 @@ const PickupPersonDashboard = () => {
                         {getNextStatus(pickup.status) && (
                           <button
                             onClick={() => updatePickupStatus(pickup.id, getNextStatus(pickup.status).status)}
+                            disabled={updatingStatus === pickup.id}
                             className={`inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-white rounded-lg transition-colors w-full sm:w-auto ${
-                              pickup.status === 'SCHEDULED' ? 'bg-blue-600 hover:bg-blue-700' :
-                              pickup.status === 'STARTED_TO_USER' ? 'bg-indigo-600 hover:bg-indigo-700' :
-                              pickup.status === 'ON_THE_WAY_TO_USER' ? 'bg-teal-600 hover:bg-teal-700' :
-                              pickup.status === 'PICKED_UP' ? 'bg-emerald-600 hover:bg-emerald-700' :
-                              pickup.status === 'ON_THE_WAY_BACK' ? 'bg-green-600 hover:bg-green-700' :
-                              'bg-gray-600 hover:bg-gray-700'
+                              updatingStatus === pickup.id 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : pickup.status === 'SCHEDULED' ? 'bg-blue-600 hover:bg-blue-700' :
+                                  pickup.status === 'STARTED' ? 'bg-indigo-600 hover:bg-indigo-700' :
+                                  pickup.status === 'PICKED_UP' ? 'bg-emerald-600 hover:bg-emerald-700' :
+                                  'bg-gray-600 hover:bg-gray-700'
                             }`}
                           >
                             {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
-                            {pickup.status === 'ON_THE_WAY_BACK' && <CheckCircle className="h-4 w-4" />}
-                            {!['SCHEDULED', 'ON_THE_WAY_BACK'].includes(pickup.status) && <AlertCircle className="h-4 w-4" />}
-                            <span className="hidden sm:inline">{getNextStatus(pickup.status).label}</span>
-                            <span className="sm:hidden">
-                              {pickup.status === 'SCHEDULED' ? 'Start' :
-                               pickup.status === 'ON_THE_WAY_BACK' ? 'Complete' : 'Next'}
-                            </span>
+                            {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
+                            {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
+                            <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
+                            <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
                           </button>
                         )}
                       </div>
@@ -371,6 +436,43 @@ const PickupPersonDashboard = () => {
             )}
           </div>
         </div>
+      
+      {/* OTP Modal (Portal) - ensure it's available on requests page */}
+      <OTPModal
+        isOpen={showOTPModal}
+        onClose={() => {
+          setShowOTPModal(false);
+          setOtpRequestData(null);
+        }}
+        onVerify={handleOTPVerification}
+        otpRequestData={otpRequestData}
+        user={user}
+        pickupOTPService={pickupOTPService}
+        toast={toast}
+      />
+
+      {/* Detailed Request View Modal - Add to RequestsView */}
+      {showDetailView && selectedRequest && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-primary-900">Request Details</h2>
+                <button
+                  onClick={() => setShowDetailView(false)}
+                  className="text-neutral-400 hover:text-neutral-600"
+                >
+                  ✕
+                </button>
+              </div>
+              <DetailedRequestView 
+                request={selectedRequest} 
+                pickupPerson={user}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       </div>
     );
   };
@@ -392,14 +494,22 @@ const PickupPersonDashboard = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="text-lg sm:text-2xl font-bold text-neutral-900 truncate">
-                  Welcome, {user?.firstName} {user?.lastName}
+                  Welcome, {user?.name || user?.fullName || `${user?.firstName} ${user?.lastName}` || 'Pickup Person'}
                 </h1>
-                <p className="text-neutral-600 text-sm sm:text-base">Pickup Person Dashboard</p>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 text-neutral-600 text-sm sm:text-base">
+                  <p>Pickup Person Dashboard</p>
+                  {(user?.employeeId || user?.id) && (
+                    <p className="flex items-center space-x-1">
+                      <User className="h-4 w-4" />
+                      <span>Employee ID: EWPP{user?.employeeId || user?.id}</span>
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="flex items-center space-x-2 text-xs sm:text-sm text-neutral-600 bg-neutral-50 px-3 py-2 rounded-lg w-fit">
-              <User className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-              <span>ID: {user?.employeeId}</span>
+            <div className="flex items-center space-x-2 text-xs sm:text-sm text-neutral-600 bg-primary-50 px-3 py-2 rounded-lg w-fit border border-primary-200">
+              <User className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0 text-primary-600" />
+              <span className="font-medium">ID: EWPP{user?.employeeId || user?.id || '0'}</span>
             </div>
           </div>
         </div>
@@ -532,23 +642,21 @@ const PickupPersonDashboard = () => {
                         {getNextStatus(pickup.status) && (
                           <button
                             onClick={() => updatePickupStatus(pickup.id, getNextStatus(pickup.status).status)}
+                            disabled={updatingStatus === pickup.id}
                             className={`inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-white rounded-lg transition-colors w-full sm:w-auto ${
-                              pickup.status === 'SCHEDULED' ? 'bg-blue-600 hover:bg-blue-700' :
-                              pickup.status === 'STARTED_TO_USER' ? 'bg-indigo-600 hover:bg-indigo-700' :
-                              pickup.status === 'ON_THE_WAY_TO_USER' ? 'bg-teal-600 hover:bg-teal-700' :
-                              pickup.status === 'PICKED_UP' ? 'bg-emerald-600 hover:bg-emerald-700' :
-                              pickup.status === 'ON_THE_WAY_BACK' ? 'bg-green-600 hover:bg-green-700' :
-                              'bg-gray-600 hover:bg-gray-700'
+                              updatingStatus === pickup.id 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : pickup.status === 'SCHEDULED' ? 'bg-blue-600 hover:bg-blue-700' :
+                                  pickup.status === 'STARTED' ? 'bg-indigo-600 hover:bg-indigo-700' :
+                                  pickup.status === 'PICKED_UP' ? 'bg-emerald-600 hover:bg-emerald-700' :
+                                  'bg-gray-600 hover:bg-gray-700'
                             }`}
                           >
                             {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
-                            {pickup.status === 'ON_THE_WAY_BACK' && <CheckCircle className="h-4 w-4" />}
-                            {!['SCHEDULED', 'ON_THE_WAY_BACK'].includes(pickup.status) && <AlertCircle className="h-4 w-4" />}
-                            <span className="hidden sm:inline">{getNextStatus(pickup.status).label}</span>
-                            <span className="sm:hidden">
-                              {pickup.status === 'SCHEDULED' ? 'Start' :
-                               pickup.status === 'ON_THE_WAY_BACK' ? 'Complete' : 'Next'}
-                            </span>
+                            {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
+                            {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
+                            <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
+                            <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
                           </button>
                         )}
                       </div>
@@ -583,6 +691,20 @@ const PickupPersonDashboard = () => {
           </div>
         </div>
       )}
+
+      {/* OTP Modal for Dashboard View */}
+      <OTPModal
+        isOpen={showOTPModal}
+        onClose={() => {
+          setShowOTPModal(false);
+          setOtpRequestData(null);
+        }}
+        onVerify={handleOTPVerification}
+        otpRequestData={otpRequestData}
+        user={user}
+        pickupOTPService={pickupOTPService}
+        toast={toast}
+      />
     </div>
   );
 };

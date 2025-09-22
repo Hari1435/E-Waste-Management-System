@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to EcoWaste - Your E-Waste Management Journey Begins!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background: #f7fafc; }
+        .email-container { max-width: 650px; margin: 0 auto; background: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 16px; overflow: hidden; }
+        
+        /* Header with gradient and pattern */
+        .header { background: linear-gradient(135deg, #22c55e, #16a34a, #15803d); color: white; padding: 40px 30px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="welcome" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="5" cy="5" r="0.8" fill="rgba(255,255,255,0.05)"/><circle cx="15" cy="15" r="0.8" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23welcome)"/></svg>'); opacity: 0.4; }
+        .header-content { position: relative; z-index: 1; }
+        .logo { width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 32px; }
+        .header h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+        .header p { font-size: 18px; opacity: 0.95; }
+        
+        /* Content sections */
+        .content { padding: 40px 30px; background: #ffffff; }
+        .greeting { font-size: 20px; color: #2d3748; margin-bottom: 30px; text-align: center; font-weight: 600; }
+        
+        /* Welcome message card */
+        .welcome-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #22c55e; border-radius: 16px; padding: 30px; margin: 30px 0; text-align: center; position: relative; }
+        .welcome-card::before { content: '🎉'; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: white; padding: 10px; border-radius: 50%; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .welcome-card h3 { color: #15803d; margin: 20px 0 15px; font-size: 24px; }
+        .welcome-card p { color: #166534; font-size: 16px; line-height: 1.7; }
+        
+        /* Features grid */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 30px 0; }
+        .feature-card { background: linear-gradient(135deg, #fefce8, #fef3c7); border: 1px solid #f59e0b; border-radius: 12px; padding: 25px; text-align: center; transition: transform 0.3s ease; }
+        .feature-card:hover { transform: translateY(-2px); }
+        .feature-icon { font-size: 40px; margin-bottom: 15px; }
+        .feature-card h4 { color: #92400e; margin-bottom: 10px; font-size: 18px; }
+        .feature-card p { color: #a16207; font-size: 14px; line-height: 1.6; }
+        
+        /* Getting started section */
+        .getting-started { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #3b82f6; border-radius: 12px; padding: 30px; margin: 30px 0; }
+        .getting-started h3 { color: #1d4ed8; margin-bottom: 20px; text-align: center; font-size: 22px; }
+        .steps-list { list-style: none; }
+        .steps-list li { display: flex; align-items: flex-start; margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .step-number { background: #3b82f6; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 15px; flex-shrink: 0; }
+        .step-content h5 { color: #1e40af; margin-bottom: 5px; }
+        .step-content p { color: #1e3a8a; font-size: 14px; }
+        
+        /* CTA button */
+        .cta-section { text-align: center; margin: 40px 0; }
+        .cta-button { display: inline-block; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3); transition: all 0.3s ease; }
+        .cta-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4); }
+        
+        /* Stats section */
+        .stats-section { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 12px; padding: 30px; margin: 30px 0; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-top: 20px; }
+        .stat-item { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .stat-number { font-size: 28px; font-weight: bold; color: #22c55e; }
+        .stat-label { color: #64748b; font-size: 14px; margin-top: 5px; }
+        
+        /* Footer */
+        .footer { background: #1f2937; color: #9ca3af; padding: 30px; text-align: center; }
+        .footer h4 { color: #f9fafb; margin-bottom: 15px; }
+        .footer p { font-size: 14px; margin-bottom: 10px; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: #22c55e; text-decoration: none; margin: 0 10px; font-size: 18px; }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .content { padding: 20px; }
+            .header { padding: 30px 20px; }
+            .header h1 { font-size: 24px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">🌱</div>
+                <h1>Welcome to EcoWaste!</h1>
+                <p>Your sustainable e-waste management journey starts here</p>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <div class="greeting">
+                Hello <span th:text="${userName}">User</span>! 👋
+            </div>
+            
+            <!-- Welcome Card -->
+            <div class="welcome-card">
+                <h3>🎉 Registration Successful!</h3>
+                <p>
+                    Congratulations! Your account has been successfully created and verified. 
+                    You're now part of our eco-friendly community dedicated to responsible 
+                    e-waste management and environmental sustainability.
+                </p>
+            </div>
+            
+            <!-- Features Grid -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h4>Easy E-Waste Pickup</h4>
+                    <p>Schedule convenient pickups for your electronic devices with just a few clicks</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">♻️</div>
+                    <h4>Responsible Recycling</h4>
+                    <p>Ensure your devices are recycled safely and in an environmentally friendly manner</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h4>Environmental Impact</h4>
+                    <p>Track your contribution to reducing electronic waste and protecting our planet</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h4>Rewards & Recognition</h4>
+                    <p>Earn points and recognition for your eco-friendly actions and contributions</p>
+                </div>
+            </div>
+            
+            <!-- Getting Started -->
+            <div class="getting-started">
+                <h3>🚀 Getting Started is Easy!</h3>
+                <ul class="steps-list">
+                    <li>
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h5>Complete Your Profile</h5>
+                            <p>Add your pickup address and contact details for seamless service</p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h5>Schedule Your First Pickup</h5>
+                            <p>Select your e-waste items and choose a convenient pickup time</p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h5>Track Your Impact</h5>
+                            <p>Monitor your environmental contribution and recycling progress</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <a href="http://localhost:3000/dashboard" class="cta-button">
+                    🌟 Start Your First E-Waste Request
+                </a>
+            </div>
+            
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <h3 style="color: #475569; margin-bottom: 10px;">Join Our Growing Community</h3>
+                <p style="color: #64748b;">Be part of the change towards a sustainable future</p>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Happy Users</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">Devices Recycled</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">25+</div>
+                        <div class="stat-label">Cities Covered</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">99%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <h4>🌱 EcoWaste - Sustainable E-Waste Management</h4>
+            <p>Making the world cleaner, one device at a time</p>
+            <p>📧 support@ecowaste.com | 📞 +1-800-ECO-WASTE</p>
+            <div class="social-links">
+                <a href="#">📘 Facebook</a>
+                <a href="#">🐦 Twitter</a>
+                <a href="#">📷 Instagram</a>
+                <a href="#">💼 LinkedIn</a>
+            </div>
+            <p style="margin-top: 20px; font-size: 12px; color: #6b7280;">
+                © 2024 EcoWaste. All rights reserved. | 
+                <a href="#" style="color: #22c55e;">Privacy Policy</a> | 
+                <a href="#" style="color: #22c55e;">Terms of Service</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

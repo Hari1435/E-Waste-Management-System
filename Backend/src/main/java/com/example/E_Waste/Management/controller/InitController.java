@@ -23,7 +23,7 @@ public class InitController {
             // Create the first admin user with default credentials
             User admin = userService.createAdminUser(
                 "System Administrator",
-                "admin@ewaste.com",
+                "ahsk321@gmail.com",
                 "admin123"
             );
             
@@ -31,7 +31,7 @@ public class InitController {
             response.put("success", true);
             response.put("message", "First admin user created successfully!");
             response.put("credentials", Map.of(
-                "email", "admin@ewaste.com",
+                "email", "ahsk321@gmail.com",
                 "password", "admin123"
             ));
             
@@ -47,7 +47,9 @@ public class InitController {
     @GetMapping("/check-admin-exists")
     public ResponseEntity<?> checkAdminExists() {
         try {
-            boolean adminExists = userService.findByEmail("admin@ewaste.com").isPresent();
+            // Check for both admin emails
+            boolean adminExists = userService.findByEmail("admin@ewaste.com").isPresent() || 
+                                 userService.findByEmail("ahsk321@gmail.com").isPresent();
             
             Map<String, Object> response = new HashMap<>();
             response.put("adminExists", adminExists);

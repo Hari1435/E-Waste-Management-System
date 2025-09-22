@@ -27,11 +27,11 @@ public class OtpVerification {
     private String email;
     
     @NotBlank(message = "OTP code is required")
-    @Column(nullable = false, length = 6)
+    @Column(name = "otp_code", nullable = false, length = 6)
     private String otpCode;
     
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "otp_type", nullable = false)
     private OtpType otpType = OtpType.REGISTRATION;
     
     @Column(nullable = false)

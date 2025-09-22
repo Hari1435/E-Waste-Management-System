@@ -148,7 +148,7 @@ const Contact = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-24 bg-gradient-to-br from-primary-800 via-primary-700 to-secondary-800 overflow-hidden">
+      <section className="relative py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary-800 via-primary-700 to-secondary-800 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
@@ -157,17 +157,17 @@ const Contact = () => {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="animate-slide-up">
-            <div className="inline-flex items-center px-4 py-2 bg-white bg-opacity-20 rounded-full text-white text-sm font-medium mb-8 backdrop-blur-sm">
-              <MessageCircle className="h-4 w-4 mr-2" />
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 bg-white bg-opacity-20 rounded-full text-white text-xs sm:text-sm font-medium mb-6 sm:mb-8 backdrop-blur-sm">
+              <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
               Get in Touch
             </div>
             
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black mb-4 sm:mb-6 text-white leading-tight">
               Contact
               <span className="block text-accent-200">Us</span>
             </h1>
             
-            <p className="text-lg md:text-xl lg:text-2xl mb-10 text-neutral-300 leading-relaxed max-w-4xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-10 text-neutral-300 leading-relaxed max-w-4xl mx-auto px-4 sm:px-0">
               Have questions about our e-waste recycling services? 
               <span className="font-semibold text-white"> We're here to help you make a sustainable impact.</span>
             </p>
@@ -176,35 +176,35 @@ const Contact = () => {
       </section>
 
       {/* Contact Info Section */}
-      <section className="py-24 bg-white">
+      <section className="py-12 sm:py-16 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-4 py-2 bg-primary-100 rounded-full text-primary-800 text-sm font-semibold mb-6">
-              <Phone className="h-4 w-4 mr-2" />
+          <div className="text-center mb-12 sm:mb-16">
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 bg-primary-100 rounded-full text-primary-800 text-xs sm:text-sm font-semibold mb-4 sm:mb-6">
+              <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
               Multiple Ways to Reach Us
             </div>
-            <h2 className="text-4xl md:text-5xl font-black text-primary-900 mb-6">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-primary-900 mb-4 sm:mb-6">
               Get in
               <span className="text-primary-700"> Touch</span>
             </h2>
-            <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg lg:text-xl text-neutral-600 max-w-3xl mx-auto px-4 sm:px-0">
               Choose the most convenient way to contact our team
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-12 sm:mb-16">
             {contactInfo.map((info, index) => (
               <div key={index} className="group card text-center animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
-                <div className={`w-16 h-16 ${info.color} rounded-lg flex items-center justify-center mx-auto mb-6 group-hover:scale-105 transition-transform duration-200 shadow-md`}>
-                  <info.icon className="h-8 w-8 text-white" />
+                <div className={`w-12 h-12 sm:w-16 sm:h-16 ${info.color} rounded-lg flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200 shadow-md`}>
+                  <info.icon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-primary-900 mb-3">
+                <h3 className="text-lg sm:text-xl font-bold text-primary-900 mb-2 sm:mb-3">
                   {info.title}
                 </h3>
-                <p className="text-lg font-semibold text-primary-700 mb-2">
+                <p className="text-base sm:text-lg font-semibold text-primary-700 mb-1 sm:mb-2 break-words">
                   {info.details}
                 </p>
-                <p className="text-sm text-neutral-600">
+                <p className="text-xs sm:text-sm text-neutral-600">
                   {info.description}
                 </p>
               </div>
@@ -212,21 +212,21 @@ const Contact = () => {
           </div>
 
           {/* Support Options */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {supportOptions.map((option, index) => (
               <div key={index} className="group card text-center animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
-                <div className={`w-16 h-16 ${option.color} rounded-lg flex items-center justify-center mx-auto mb-6 group-hover:scale-105 transition-transform duration-200 shadow-md`}>
-                  <option.icon className="h-8 w-8 text-white" />
+                <div className={`w-12 h-12 sm:w-16 sm:h-16 ${option.color} rounded-lg flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200 shadow-md`}>
+                  <option.icon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-primary-900 mb-3">
+                <h3 className="text-lg sm:text-xl font-bold text-primary-900 mb-2 sm:mb-3">
                   {option.title}
                 </h3>
-                <p className="text-neutral-600 mb-6">
+                <p className="text-sm sm:text-base text-neutral-600 mb-4 sm:mb-6">
                   {option.description}
                 </p>
-                <button className="btn-outline group-hover:btn-primary transition-all duration-200">
+                <button className="btn-outline group-hover:btn-primary transition-all duration-200 text-sm sm:text-base">
                   {option.action}
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-3 w-3 sm:h-4 sm:w-4" />
                 </button>
               </div>
             ))}
@@ -235,32 +235,32 @@ const Contact = () => {
       </section>
 
       {/* Contact Form Section */}
-      <section className="py-24 bg-neutral-50">
+      <section className="py-12 sm:py-16 lg:py-24 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-start">
             {/* Left Column - Form */}
             <div className="animate-slide-up">
-              <div className="inline-flex items-center px-4 py-2 bg-secondary-100 rounded-full text-secondary-800 text-sm font-semibold mb-6">
-                <Send className="h-4 w-4 mr-2" />
+              <div className="inline-flex items-center px-3 sm:px-4 py-2 bg-secondary-100 rounded-full text-secondary-800 text-xs sm:text-sm font-semibold mb-4 sm:mb-6">
+                <Send className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                 Send us a Message
               </div>
-              <h2 className="text-4xl md:text-5xl font-black text-primary-900 mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-primary-900 mb-4 sm:mb-6">
                 Let's Start a
                 <span className="text-secondary-700"> Conversation</span>
               </h2>
-              <p className="text-lg text-neutral-600 mb-8">
+              <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8">
                 Fill out the form below and we'll get back to you as soon as possible.
               </p>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
                 {/* Name Field */}
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-2">
+                  <label htmlFor="name" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
                     Full Name *
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-neutral-400" />
+                      <User className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400" />
                     </div>
                     <input
                       {...register('name', {
@@ -271,12 +271,12 @@ const Contact = () => {
                         }
                       })}
                       type="text"
-                      className="input-field pl-10"
+                      className="input-field pl-9 sm:pl-10 text-sm sm:text-base h-11 sm:h-12"
                       placeholder="Enter your full name"
                     />
                   </div>
                   {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                    <p className="mt-1 text-xs sm:text-sm text-red-600">{errors.name.message}</p>
                   )}
                 </div>
 

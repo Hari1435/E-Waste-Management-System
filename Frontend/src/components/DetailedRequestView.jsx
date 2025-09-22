@@ -1,8 +1,12 @@
-import React from 'react';
-import { MapPin, Calendar, Package, Info, User, Phone, Mail, Clock, Truck } from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, Calendar, Package, Info, User, Phone, Mail, Clock, Truck, Eye } from 'lucide-react';
 import LoadingSpinner from './common/LoadingSpinner';
+import ImageModal from './ImageModal';
 
 const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
+  const [modalImage, setModalImage] = useState(null);
+
+
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
@@ -110,12 +114,29 @@ const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
               <h3 className="text-lg font-semibold text-neutral-900 mb-4">Device Images</h3>
               <div className="grid grid-cols-2 gap-4">
                 {request.imageUrls.map((imageUrl, index) => (
-                  <img
-                    key={index}
-                    src={imageUrl}
-                    alt={`Device ${index + 1}`}
-                    className="w-full h-32 object-cover rounded-lg border border-neutral-200"
-                  />
+                  <div 
+                    key={index} 
+                    className="relative group cursor-pointer border-2 border-transparent hover:border-blue-500 rounded-lg transition-all duration-200"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      console.log('🖼️ Pickup person image clicked:', imageUrl);
+                      console.log('🔍 Setting modal state...');
+                      setModalImage({
+                        url: imageUrl,
+                        label: `Device Image ${index + 1}`,
+                        type: `image_${index + 1}`
+                      });
+                    }}
+                  >
+                    <img
+                      src={imageUrl}
+                      alt={`Device ${index + 1}`}
+                      className="w-full h-32 object-cover rounded-lg border border-neutral-200 transition-transform hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 rounded-lg flex items-center justify-center">
+                      <Eye className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -159,36 +180,6 @@ const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
             </div>
           </div>
 
-          {/* Pickup Person Information */}
-          {pickupPerson && (
-            <div>
-              <h3 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                <Truck className="h-5 w-5 text-primary-600" />
-                Assigned Pickup Person
-              </h3>
-              <div className="bg-primary-50 rounded-lg p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 bg-primary-100 rounded-full flex items-center justify-center">
-                    <User className="h-5 w-5 text-primary-600" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-primary-900">{pickupPerson.fullName}</p>
-                    <p className="text-sm text-primary-600">{pickupPerson.employeeId}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-primary-500" />
-                  <span className="text-primary-700">{pickupPerson.phoneNumber}</span>
-                </div>
-                {pickupPerson.vehicleNumber && (
-                  <div className="flex items-center gap-3">
-                    <Truck className="h-4 w-4 text-primary-500" />
-                    <span className="text-primary-700">{pickupPerson.vehicleNumber}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Admin Notes */}
           {request.adminNotes && (
@@ -222,6 +213,23 @@ const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
           </div>
         </div>
       </div>
+
+
+      {/* Debug indicator */}
+      {modalImage && (
+        <div className="fixed bottom-4 right-4 bg-red-600 text-white p-2 rounded text-xs z-[10000]">
+          Pickup Modal Active: {modalImage.label}
+        </div>
+      )}
+
+      {/* Image Modal */}
+      <ImageModal
+        isOpen={!!modalImage}
+        onClose={() => setModalImage(null)}
+        imageUrl={modalImage?.url}
+        imageLabel={modalImage?.label}
+        imageType={modalImage?.type}
+      />
     </div>
   );
 };

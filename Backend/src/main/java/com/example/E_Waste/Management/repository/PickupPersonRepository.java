@@ -25,8 +25,7 @@ public interface PickupPersonRepository extends JpaRepository<PickupPerson, Long
     @Query("SELECT p FROM PickupPerson p WHERE " +
            "(:status IS NULL OR p.status = :status) AND " +
            "(:search IS NULL OR :search = '' OR " +
-           "LOWER(p.firstName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-           "LOWER(p.lastName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
+           "LOWER(p.fullName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(p.email) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(p.employeeId) LIKE LOWER(CONCAT('%', :search, '%')))")
     List<PickupPerson> findByStatusAndSearch(@Param("status") PickupPerson.PickupPersonStatus status, 

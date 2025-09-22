@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Pickup Assignment - E-Waste Collection</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background: #f8fafc; }
+        .email-container { max-width: 680px; margin: 20px auto; background: #ffffff; box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .header { background: linear-gradient(135deg, #10b981, #059669, #047857); color: white; padding: 50px 40px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="assignment" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="2" fill="rgba(255,255,255,0.08)"/><rect x="10" y="18" width="10" height="6" fill="rgba(255,255,255,0.05)" rx="1"/><path d="M8 12 L12 16 L22 6" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none"/></pattern></defs><rect width="100" height="100" fill="url(%23assignment)"/></svg>'); opacity: 0.4; }
+        .header-content { position: relative; z-index: 1; }
+        .logo { width: 80px; height: 80px; background: rgba(255,255,255,0.15); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 32px; backdrop-filter: blur(10px); }
+        .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
+        .header p { font-size: 18px; opacity: 0.95; font-weight: 300; }
+        .content { padding: 50px 40px; background: #ffffff; }
+        .greeting { font-size: 20px; color: #1a202c; margin-bottom: 30px; font-weight: 600; }
+        .assignment-section { text-align: center; margin: 35px 0; }
+        .assignment-badge { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px 32px; border-radius: 50px; font-weight: 700; display: inline-block; font-size: 16px; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.25); letter-spacing: 0.5px; }
+        .pickup-details-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); padding: 35px; border-radius: 16px; margin: 35px 0; border: 2px solid #bbf7d0; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.1); }
+        .pickup-details-card h3 { color: #166534; font-size: 20px; margin-bottom: 25px; display: flex; align-items: center; font-weight: 700; }
+        .pickup-details-card h3::before { content: '📦'; margin-right: 12px; font-size: 24px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .detail-item { background: rgba(255,255,255,0.7); padding: 20px; border-radius: 12px; border: 1px solid #d1fae5; }
+        .detail-label { font-weight: 700; color: #065f46; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .detail-value { color: #047857; font-weight: 600; font-size: 16px; word-break: break-word; }
+        .customer-info-card { background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 35px; border-radius: 16px; margin: 35px 0; border: 2px solid #93c5fd; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); }
+        .customer-info-card h3 { color: #1e40af; font-size: 20px; margin-bottom: 25px; display: flex; align-items: center; font-weight: 700; }
+        .customer-info-card h3::before { content: '👤'; margin-right: 12px; font-size: 24px; }
+        .customer-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .customer-detail-item { background: rgba(255,255,255,0.7); padding: 20px; border-radius: 12px; border: 1px solid #bfdbfe; }
+        .customer-detail-label { font-weight: 700; color: #1e3a8a; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .customer-detail-value { color: #1d4ed8; font-weight: 600; font-size: 16px; word-break: break-word; }
+        .schedule-card { background: linear-gradient(135deg, #fef5e7, #fed7aa); padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #f6ad55; text-align: center; }
+        .schedule-card h3 { color: #c05621; font-size: 20px; margin-bottom: 15px; }
+        .schedule-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .schedule-item { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .schedule-item-label { font-size: 12px; color: #92400e; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+        .schedule-item-value { font-size: 16px; color: #b45309; font-weight: 600; }
+        .instructions-section { background: linear-gradient(135deg, #e6fffa, #b2f5ea); border: 1px solid #4fd1c7; border-radius: 12px; padding: 25px; margin: 25px 0; }
+        .instructions-section h4 { color: #234e52; margin-bottom: 15px; display: flex; align-items: center; }
+        .instructions-section h4::before { content: '📋'; margin-right: 8px; }
+        .instructions-list { color: #2c7a7b; padding-left: 20px; }
+        .instructions-list li { margin-bottom: 8px; }
+        .special-notes { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #f6cc8f; border-radius: 8px; padding: 20px; margin: 25px 0; }
+        .special-notes h4 { color: #92400e; margin-bottom: 10px; display: flex; align-items: center; }
+        .special-notes h4::before { content: '⚠️'; margin-right: 8px; }
+        .special-notes p { color: #b45309; }
+        .cta-section { text-align: center; margin: 35px 0; }
+        .btn { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 18px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 700; font-size: 16px; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); transition: all 0.3s ease; margin: 8px 12px; letter-spacing: 0.3px; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3); }
+        .btn-secondary:hover { box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4); }
+        .footer { background: linear-gradient(135deg, #1f2937, #111827); color: #d1d5db; padding: 40px; text-align: center; }
+        .footer-logo { font-size: 24px; font-weight: 800; color: #10b981; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+        .footer-logo::before { content: '♻️'; margin-right: 10px; font-size: 28px; }
+        .footer-links { margin: 25px 0; }
+        .footer-links a { color: #10b981; text-decoration: none; margin: 0 15px; font-size: 15px; font-weight: 500; transition: color 0.3s ease; }
+        .footer-links a:hover { color: #34d399; }
+        @media (max-width: 768px) {
+            .email-container { margin: 10px; border-radius: 16px; }
+            .header, .content { padding: 30px 25px; }
+            .detail-grid, .customer-detail-grid { grid-template-columns: 1fr; gap: 15px; }
+            .detail-item, .customer-detail-item { padding: 15px; }
+            .btn { display: block; margin: 12px 0; padding: 16px 24px; }
+            .header h1 { font-size: 28px; }
+            .logo { width: 70px; height: 70px; font-size: 28px; }
+        }
+        @media (max-width: 480px) {
+            .header, .content { padding: 25px 20px; }
+            .pickup-details-card, .customer-info-card { padding: 25px; }
+            .header h1 { font-size: 24px; }
+            .header p { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">🚚</div>
+                <h1>New Assignment</h1>
+                <p>You have been assigned a new e-waste pickup task</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello <strong th:text="${pickupPersonName}">Pickup Person</strong>! 👋
+            </div>
+            
+            <p>You have been assigned a new e-waste pickup task. Please review the details below and prepare for the collection at the scheduled time.</p>
+            
+            <div class="assignment-section">
+                <div class="assignment-badge">📋 NEW ASSIGNMENT</div>
+            </div>
+            
+            <div class="pickup-details-card">
+                <h3>Pickup Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Request ID</span>
+                    <span class="detail-value">#<span th:text="${requestId}">12345</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Device Type</span>
+                    <span class="detail-value" th:text="${deviceType}">Laptop</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Brand & Model</span>
+                    <span class="detail-value"><span th:text="${brand}">Dell</span> <span th:text="${model}">Inspiron</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Pickup Address</span>
+                    <span class="detail-value" th:text="${pickupAddress}">123 Main Street, City</span>
+                </div>
+            </div>
+            
+            <div class="customer-info-card">
+                <h3>Customer Information</h3>
+                <div class="customer-detail-row">
+                    <span class="customer-detail-label">Customer Name</span>
+                    <span class="customer-detail-value" th:text="${userName}">John Doe</span>
+                </div>
+                <div class="customer-detail-row">
+                    <span class="customer-detail-label">Phone Number</span>
+                    <span class="customer-detail-value" th:text="${userPhone}">+1 234-567-8900</span>
+                </div>
+                <div class="customer-detail-row">
+                    <span class="customer-detail-label">Email</span>
+                    <span class="customer-detail-value" th:text="${userEmail}">john.doe@email.com</span>
+                </div>
+            </div>
+            
+            <div class="schedule-card">
+                <h3>📅 Schedule Information</h3>
+                <div class="schedule-details">
+                    <div class="schedule-item">
+                        <div class="schedule-item-label">Pickup Date</div>
+                        <div class="schedule-item-value" th:text="${scheduledDate}">Monday, Jan 22, 2024</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="schedule-item-label">Time Slot</div>
+                        <div class="schedule-item-value" th:text="${timeSlot}">10:00 AM - 12:00 PM</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${specialInstructions}" class="special-notes">
+                <h4>Special Instructions</h4>
+                <p th:text="${specialInstructions}">Please call before arrival. Items are located in the garage.</p>
+            </div>
+            
+            <div class="instructions-section">
+                <h4>Pickup Instructions</h4>
+                <ol class="instructions-list">
+                    <li>Contact the customer 30 minutes before arrival</li>
+                    <li>Verify your identity with your employee ID</li>
+                    <li>Inspect the items and confirm they match the request</li>
+                    <li>Generate and share the OTP with the customer for verification</li>
+                    <li>Collect the items safely and provide a receipt</li>
+                    <li>Update the request status in the system</li>
+                    <li>Transport items to the designated processing facility</li>
+                </ol>
+            </div>
+            
+            <div class="cta-section">
+                <a href="http://localhost:5173/pickup-person/dashboard" class="btn">📊 View Dashboard</a>
+                <a href="tel:+1234567890" class="btn btn-secondary">📞 Call Customer</a>
+            </div>
+            
+            <p style="text-align: center;">Thank you for your dedication to environmental sustainability! 🌱</p>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-logo">♻️ E-Waste Management Portal</div>
+            <p>Pickup Assignment Notification System</p>
+            <div class="social-links">
+                <a href="#">Pickup Guidelines</a> | 
+                <a href="#">Safety Protocols</a> | 
+                <a href="#">Contact Support</a>
+            </div>
+            <p style="font-size: 12px; margin-top: 15px;">This is an automated assignment notification. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -11,14 +11,11 @@ const AdminPickupPersonManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingPerson, setEditingPerson] = useState(null);
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    fullName: '',
     email: '',
     password: '',
     phoneNumber: '',
-    employeeId: '',
-    vehicleNumber: '',
-    licenseNumber: ''
+    employeeId: ''
   });
 
   useEffect(() => {
@@ -141,28 +138,22 @@ const AdminPickupPersonManagement = () => {
 
   const resetForm = () => {
     setFormData({
-      firstName: '',
-      lastName: '',
+      fullName: '',
       email: '',
       password: '',
       phoneNumber: '',
-      employeeId: '',
-      vehicleNumber: '',
-      licenseNumber: ''
+      employeeId: ''
     });
   };
 
   const openEditModal = (person) => {
     setEditingPerson(person);
     setFormData({
-      firstName: person.firstName,
-      lastName: person.lastName,
+      fullName: person.fullName,
       email: person.email,
       password: '', // Don't populate password for editing
       phoneNumber: person.phoneNumber,
-      employeeId: person.employeeId,
-      vehicleNumber: person.vehicleNumber || '',
-      licenseNumber: person.licenseNumber || ''
+      employeeId: person.employeeId
     });
     setShowModal(true);
   };
@@ -174,8 +165,7 @@ const AdminPickupPersonManagement = () => {
   };
 
   const filteredPickupPersons = pickupPersons.filter(person => {
-    const matchesSearch = person.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         person.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = person.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          person.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          person.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'ALL' || person.status === filterStatus;
@@ -193,17 +183,18 @@ const AdminPickupPersonManagement = () => {
   return (
     <div className="min-h-screen bg-neutral-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-primary-900">Pickup Person Management</h1>
-          <p className="text-neutral-600 mt-2">Manage pickup personnel and their access</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary-900">Pickup Person Management</h1>
+          <p className="text-sm sm:text-base text-neutral-600 mt-2">Manage pickup personnel and their access</p>
         </div>
 
 
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200">
           {/* Header with Search and Filters */}
-          <div className="p-6 border-b border-neutral-200">
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-              <div className="flex-1 max-w-md">
+          <div className="p-4 sm:p-6 border-b border-neutral-200">
+            <div className="flex flex-col gap-4">
+              {/* Search Bar */}
+              <div className="w-full">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
                   <input
@@ -216,11 +207,12 @@ const AdminPickupPersonManagement = () => {
                 </div>
               </div>
               
-              <div className="flex gap-3">
+              {/* Filters and Actions */}
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full sm:w-auto px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 >
                   <option value="ALL">All Status</option>
                   <option value="ACTIVE">Active</option>
@@ -230,113 +222,196 @@ const AdminPickupPersonManagement = () => {
                 
                 <button
                   onClick={openAddModal}
-                  className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                  className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
                 >
                   <UserPlus className="h-4 w-4" />
-                  Add Pickup Person
+                  <span className="whitespace-nowrap">Add Pickup Person</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Pickup Persons Table */}
-          <div className="overflow-x-auto">
-            {loading ? (
+          {/* Pickup Persons Display - Responsive Design */}
+          {loading ? (
+            <div className="p-8">
               <LoadingSpinner size="default" text="Loading pickup persons..." />
-            ) : (
-              <table className="w-full">
-                <thead className="bg-neutral-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Person
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Employee ID
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Vehicle
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Created
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-neutral-200">
-                  {filteredPickupPersons.map((person) => (
-                    <tr key={person.id} className="hover:bg-neutral-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="h-10 w-10 bg-primary-100 rounded-full flex items-center justify-center">
-                            <Truck className="h-5 w-5 text-primary-600" />
-                          </div>
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-neutral-900">
-                              {person.firstName} {person.lastName}
+            </div>
+          ) : (
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-neutral-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Person
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Employee ID
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Phone
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Created
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-neutral-200">
+                    {filteredPickupPersons.map((person) => (
+                      <tr key={person.id} className="hover:bg-neutral-50">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <div className="h-10 w-10 bg-primary-100 rounded-full flex items-center justify-center">
+                              <Truck className="h-5 w-5 text-primary-600" />
                             </div>
-                            <div className="text-sm text-neutral-500">{person.email}</div>
+                            <div className="ml-4">
+                              <div className="text-sm font-medium text-neutral-900">
+                                {person.fullName}
+                              </div>
+                              <div className="text-sm text-neutral-500">{person.email}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
+                          {person.employeeId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                          {person.phoneNumber || 'Not provided'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            person.status === 'ACTIVE' 
+                              ? 'bg-green-100 text-green-800' 
+                              : person.status === 'SUSPENDED'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            {person.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                          {formatDate(person.createdAt)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => openEditModal(person)}
+                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
+                              title="Edit"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleStatusUpdate(
+                                person.id, 
+                                person.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+                              )}
+                              className={`p-1 rounded ${person.status === 'ACTIVE' ? 'text-red-600 hover:text-red-900 hover:bg-red-50' : 'text-green-600 hover:text-green-900 hover:bg-green-50'}`}
+                              title={person.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                            >
+                              {person.status === 'ACTIVE' ? <ShieldOff className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
+                            </button>
+                            <button
+                              onClick={() => handleDelete(person.id)}
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50"
+                              title="Delete"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="lg:hidden">
+                <div className="space-y-4 p-4">
+                  {filteredPickupPersons.map((person) => (
+                    <div key={person.id} className="bg-white border border-neutral-200 rounded-lg p-4 shadow-sm">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center flex-1 min-w-0">
+                          <div className="h-12 w-12 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <Truck className="h-6 w-6 text-primary-600" />
+                          </div>
+                          <div className="ml-3 flex-1 min-w-0">
+                            <h3 className="text-sm font-medium text-neutral-900 truncate">
+                              {person.fullName}
+                            </h3>
+                            <p className="text-sm text-neutral-500 truncate">{person.email}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="text-xs text-neutral-600">ID: {person.employeeId}</span>
+                              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                person.status === 'ACTIVE' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : person.status === 'SUSPENDED'
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}>
+                                {person.status}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
-                        {person.employeeId}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
-                        {person.vehicleNumber || 'Not assigned'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          person.status === 'ACTIVE' 
-                            ? 'bg-green-100 text-green-800' 
-                            : person.status === 'SUSPENDED'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          {person.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
-                        {formatDate(person.createdAt)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs text-neutral-500">
+                          <div>Phone: {person.phoneNumber || 'Not provided'}</div>
+                          <div>Created: {formatDate(person.createdAt)}</div>
+                        </div>
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => openEditModal(person)}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="flex items-center gap-1 px-3 py-1.5 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded text-xs font-medium transition-colors"
                             title="Edit"
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-3 w-3" />
+                            Edit
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(
                               person.id, 
                               person.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
                             )}
-                            className={`${person.status === 'ACTIVE' ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}`}
+                            className={`flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                              person.status === 'ACTIVE' 
+                                ? 'text-red-600 hover:text-red-900 hover:bg-red-50' 
+                                : 'text-green-600 hover:text-green-900 hover:bg-green-50'
+                            }`}
                             title={person.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
                           >
-                            {person.status === 'ACTIVE' ? <ShieldOff className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
+                            {person.status === 'ACTIVE' ? (
+                              <><ShieldOff className="h-3 w-3" /> Suspend</>
+                            ) : (
+                              <><Shield className="h-3 w-3" /> Activate</>
+                            )}
                           </button>
                           <button
                             onClick={() => handleDelete(person.id)}
-                            className="text-red-600 hover:text-red-900"
+                            className="flex items-center gap-1 px-3 py-1.5 text-red-600 hover:text-red-900 hover:bg-red-50 rounded text-xs font-medium transition-colors"
                             title="Delete"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3 w-3" />
+                            Delete
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+                </div>
+              </div>
+            </>
+          )}
 
           {filteredPickupPersons.length === 0 && !loading && (
             <div className="p-8 text-center">
@@ -356,31 +431,18 @@ const AdminPickupPersonManagement = () => {
             </h3>
             
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.firstName}
-                    onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.lastName}
-                    onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                  placeholder="Enter full name"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
               </div>
 
               <div>
@@ -436,29 +498,8 @@ const AdminPickupPersonManagement = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">
-                    Vehicle Number
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.vehicleNumber}
-                    onChange={(e) => setFormData({...formData, vehicleNumber: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">
-                    License Number
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.licenseNumber}
-                    onChange={(e) => setFormData({...formData, licenseNumber: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
+              <div className="text-sm text-neutral-600 bg-blue-50 p-3 rounded-lg">
+                <p><strong>Note:</strong> Additional details like vehicle number, license, and address can be updated by the pickup person after login in their profile section.</p>
               </div>
 
               <div className="flex gap-3 pt-4">

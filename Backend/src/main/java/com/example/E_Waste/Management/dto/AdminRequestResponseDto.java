@@ -46,6 +46,12 @@ public class AdminRequestResponseDto {
     
     private String pickupPersonnel;
     
+    private String pickupPersonEmail;
+    
+    private String pickupPersonName;
+    
+    private String pickupPersonPhone;
+    
     private String adminNotes;
     
     private LocalDateTime createdAt;

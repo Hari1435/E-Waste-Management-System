@@ -138,16 +138,22 @@ public class AuthController {
                 com.example.E_Waste.Management.entity.PickupPerson pickupPerson = 
                     (com.example.E_Waste.Management.entity.PickupPerson) principal;
                 
-                System.out.println("✅ Pickup person authentication successful for: " + loginRequest.getEmail());
+                // Get role from authorities and strip ROLE_ prefix for consistency
+                String role = pickupPerson.getAuthorities().iterator().next().getAuthority();
+                if (role.startsWith("ROLE_")) {
+                    role = role.substring(5);
+                }
+                
+                System.out.println("✅ Pickup person authentication successful for: " + loginRequest.getEmail() + " with role: " + role);
                 
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", true);
                 response.put("token", jwt);
                 response.put("user", Map.of(
                     "id", pickupPerson.getId(),
-                    "name", pickupPerson.getFirstName() + " " + pickupPerson.getLastName(),
+                    "name", pickupPerson.getFullName(),
                     "email", pickupPerson.getEmail(),
-                    "role", "PICKUP_PERSON"
+                    "role", role
                 ));
                 
                 return ResponseEntity.ok(response);

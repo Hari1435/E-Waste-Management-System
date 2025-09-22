@@ -46,4 +46,6 @@ public interface EWasteRequestRepository extends JpaRepository<EWasteRequest, Lo
     List<EWasteRequest> findByPickupPersonnelContainingIgnoreCaseOrderByScheduledDateAsc(String pickupPersonnel);
     
     List<EWasteRequest> findByPickupPersonEmailOrderByScheduledDateAsc(String pickupPersonEmail);
+    
+    List<EWasteRequest> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

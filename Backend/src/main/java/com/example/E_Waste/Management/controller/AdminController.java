@@ -174,7 +174,7 @@ public class AdminController {
         
         AdminRequestUpdateDto updateDto = new AdminRequestUpdateDto();
         updateDto.setRequestId(requestId);
-        updateDto.setStatus(EWasteRequest.RequestStatus.STARTED_TO_USER);
+        updateDto.setStatus(EWasteRequest.RequestStatus.STARTED);
         if (notes != null && notes.containsKey("adminNotes")) {
             updateDto.setAdminNotes(notes.get("adminNotes"));
         }

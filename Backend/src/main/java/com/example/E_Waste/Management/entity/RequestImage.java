@@ -32,6 +32,12 @@ public class RequestImage {
     @Column(name = "file_size")
     private Long fileSize;
     
+    @Column(name = "image_type")
+    private String imageType;
+    
+    @Column(name = "image_label")
+    private String imageLabel;
+    
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

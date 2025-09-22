@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ImageUpload from '../components/common/ImageUpload';
+import ImageUploadGrid from '../components/ImageUploadGrid';
+import LocationAutocomplete from '../components/LocationAutocomplete';
 import toast from 'react-hot-toast';
 
 const EWasteRequest = () => {
@@ -34,11 +36,12 @@ const EWasteRequest = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [selectedImages, setSelectedImages] = useState([]);
+  const [selectedImages, setSelectedImages] = useState({});
   const [currentStep, setCurrentStep] = useState(1);
   const [deviceTypes, setDeviceTypes] = useState([]);
   const [conditions, setConditions] = useState([]);
   const [timeSlots, setTimeSlots] = useState([]);
+  const [pickupAddress, setPickupAddress] = useState(user?.pickupAddress || '');
 
   const {
     register,
@@ -130,37 +133,22 @@ const EWasteRequest = () => {
     }
   };
 
-  const handleImageUpload = (files) => {
-    const fileArray = Array.isArray(files) ? files : [files];
-    
-    const newImages = fileArray.map(file => ({
-      id: Date.now() + Math.random(),
-      file,
-      preview: cloudinaryService.createPreviewUrl(file)
-    }));
-
-    setSelectedImages(prev => [...prev, ...newImages]);
-  };
-
-  const removeImage = (index) => {
-    setSelectedImages(prev => {
-      const newImages = [...prev];
-      const removedImage = newImages.splice(index, 1)[0];
-      
-      // Revoke object URL to free memory
-      if (removedImage.preview) {
-        cloudinaryService.revokePreviewUrl(removedImage.preview);
-      }
-      
-      return newImages;
-    });
+  const handleImagesChange = (images) => {
+    console.log('📸 Images updated:', images);
+    setSelectedImages(images);
   };
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      // Include the selected address in the form data
+      const formDataWithAddress = {
+        ...data,
+        pickupAddress: pickupAddress
+      };
+      
       // Validate request data first
-      const validationResult = await eWasteRequestService.validateRequest(data);
+      const validationResult = await eWasteRequestService.validateRequest(formDataWithAddress);
       if (!validationResult.success) {
         toast.error(validationResult.message);
         if (validationResult.errors) {
@@ -172,19 +160,83 @@ const EWasteRequest = () => {
       }
 
       // Create the request
-      const result = await eWasteRequestService.createRequest(data);
+      const result = await eWasteRequestService.createRequest(formDataWithAddress);
       
       if (result.success) {
-        // Upload images if any
-        if (selectedImages.length > 0) {
-          const imageFiles = selectedImages.map(img => img.file);
-          const imageUploadResult = await cloudinaryService.uploadEWasteImages(
-            result.data.id, 
-            imageFiles
-          );
+        // Handle images if any
+        const imageEntries = Object.entries(selectedImages);
+        if (imageEntries.length > 0) {
+          console.log('🖼️ Processing images for request:', result.data.id);
           
-          if (!imageUploadResult.success) {
-            toast.error('Request created but failed to upload images');
+          // Separate uploaded images from local previews
+          const uploadedImages = [];
+          const localImages = [];
+          
+          imageEntries.forEach(([type, imageInfo]) => {
+            if (imageInfo.isLocal) {
+              localImages.push({ type, imageInfo });
+            } else {
+              uploadedImages.push({
+                type: type,
+                url: imageInfo.url,
+                label: imageInfo.label
+              });
+            }
+          });
+          
+          try {
+            // Upload local images first if any
+            if (localImages.length > 0) {
+              console.log('📤 Uploading local images:', localImages.length);
+              for (const { type, imageInfo } of localImages) {
+                try {
+                  const uploadResult = await cloudinaryService.uploadSingleImage(imageInfo.file, type);
+                  if (uploadResult.success) {
+                    uploadedImages.push({
+                      type: type,
+                      url: uploadResult.data.url,
+                      label: imageInfo.label
+                    });
+                  }
+                } catch (uploadError) {
+                  console.error(`Failed to upload ${type} image:`, uploadError);
+                  // Continue with other images
+                }
+              }
+            }
+            
+            // Save all image metadata to backend
+            if (uploadedImages.length > 0) {
+              console.log('📋 Final uploaded images to save:', uploadedImages);
+              
+              // Validate image data before sending
+              const validImages = uploadedImages.filter(img => 
+                img.type && img.url && img.type.trim() !== '' && img.url.trim() !== ''
+              );
+              
+              if (validImages.length !== uploadedImages.length) {
+                console.warn('⚠️ Some images were filtered out due to missing data:', 
+                  uploadedImages.length - validImages.length);
+              }
+              
+              if (validImages.length > 0) {
+                const imageUploadResult = await eWasteRequestService.saveRequestImages(
+                  result.data.id, 
+                  validImages
+                );
+                
+                if (!imageUploadResult.success) {
+                  console.error('❌ Failed to save images:', imageUploadResult);
+                  toast.error('Request created but failed to save image information: ' + 
+                    (imageUploadResult.message || 'Unknown error'));
+                }
+              } else {
+                console.warn('⚠️ No valid images to save');
+              }
+            }
+          } catch (imageError) {
+            console.error('Error processing images:', imageError);
+            toast.error('Request created but failed to save image information');
           }
         }
         
@@ -424,43 +476,14 @@ const EWasteRequest = () => {
                   />
                 </div>
 
-                {/* Image Upload */}
+                {/* Image Upload Grid */}
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-4">
-                    Device Photos (Optional)
-                  </label>
-                  <ImageUpload
-                    variant="gallery"
-                    onImageUpload={handleImageUpload}
-                    onImageRemove={removeImage}
-                    maxFiles={5}
-                    maxSizeMB={5}
-                    placeholder="Click to upload device photos"
-                    showPreview={false}
+                  <ImageUploadGrid
+                    onImagesChange={handleImagesChange}
+                    initialImages={selectedImages}
                   />
-                  
-                  {/* Custom Preview Grid */}
-                  {selectedImages.length > 0 && (
-                    <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-                      {selectedImages.map((image, index) => (
-                        <div key={image.id} className="relative group">
-                          <img
-                            src={image.preview}
-                            alt="Device preview"
-                            className="w-full h-20 sm:h-24 object-cover rounded-lg border border-neutral-200"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeImage(index)}
-                            className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
+
               </div>
             )}
 
@@ -476,20 +499,23 @@ const EWasteRequest = () => {
                   <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Pickup Address *
                   </label>
-                  <div className="relative">
-                    <div className="absolute top-3 left-0 pl-3 flex items-center pointer-events-none">
-                      <MapPin className="h-5 w-5 text-neutral-400" />
-                    </div>
-                    <textarea
-                      {...register('pickupAddress', { required: 'Pickup address is required' })}
-                      rows={3}
-                      className="input-field pl-10 resize-none"
-                      placeholder="Enter complete pickup address..."
-                    />
-                  </div>
-                  {errors.pickupAddress && (
-                    <p className="mt-1 text-sm text-red-600">{errors.pickupAddress.message}</p>
-                  )}
+                  <LocationAutocomplete
+                    value={pickupAddress}
+                    onChange={(value) => {
+                      setPickupAddress(value);
+                      setValue('pickupAddress', value, { shouldValidate: true });
+                    }}
+                    placeholder="Start typing your pickup address..."
+                    error={errors.pickupAddress?.message}
+                    required={true}
+                  />
+                  <input
+                    type="hidden"
+                    {...register('pickupAddress', {
+                      required: 'Pickup address is required',
+                      validate: (value) => pickupAddress.trim() !== '' || 'Please select a valid address'
+                    })}
+                  />
                 </div>
 
                 {/* Preferred Date */}

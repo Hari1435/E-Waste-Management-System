@@ -16,7 +16,9 @@ import {
   MessageCircle,
   FileText,
   Users,
-  Truck
+  Truck,
+  PieChart,
+  Award
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -39,11 +41,13 @@ const Navbar = () => {
       { path: '/admin', label: 'Dashboard', icon: BarChart3 },
       { path: '/admin/requests', label: 'Requests', icon: FileText },
       { path: '/admin/users', label: 'Users', icon: Users },
-      { path: '/admin/pickup-persons', label: 'Pickup Person Management', icon: Truck }
+      { path: '/admin/pickup-persons', label: 'Pickup Persons', icon: Truck },
+      { path: '/admin/reports', label: 'Reports & Analytics', icon: PieChart }
     ] : isPickupPerson ? [
       // Pickup person navigation
       { path: '/pickup-dashboard', label: 'Dashboard', icon: BarChart3 },
-      { path: '/pickup-requests', label: 'My Pickups', icon: Truck }
+      { path: '/pickup-requests', label: 'My Pickups', icon: Truck },
+      { path: '/pickup-profile', label: 'Profile', icon: User }
     ] : [
       // Regular user navigation
       { path: '/dashboard', label: 'Dashboard', icon: BarChart3 },
@@ -169,7 +173,7 @@ const Navbar = () => {
                   className="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50 transition-colors"
                 >
                   <User className="h-5 w-5" />
-                  <span>Profile Settings</span>
+                  <span>Profile</span>
                 </Link>
                 <button
                   onClick={handleLogout}

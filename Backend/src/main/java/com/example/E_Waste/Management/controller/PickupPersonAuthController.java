@@ -2,6 +2,7 @@ package com.example.E_Waste.Management.controller;
 
 import com.example.E_Waste.Management.dto.LoginDto;
 import com.example.E_Waste.Management.dto.PickupPersonResponseDto;
+import com.example.E_Waste.Management.dto.PickupPersonProfileUpdateDto;
 import com.example.E_Waste.Management.entity.PickupPerson;
 import com.example.E_Waste.Management.security.JwtUtils;
 import com.example.E_Waste.Management.service.PickupPersonService;
@@ -74,5 +75,21 @@ public class PickupPersonAuthController {
         return pickupPersonService.getPickupPersonByEmail(email)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+    
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateProfile(@Valid @RequestBody PickupPersonProfileUpdateDto profileDto, 
+                                         Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
+        }
+        
+        try {
+            String email = authentication.getName();
+            PickupPersonResponseDto updatedProfile = pickupPersonService.updateProfile(email, profileDto);
+            return ResponseEntity.ok(updatedProfile);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 }

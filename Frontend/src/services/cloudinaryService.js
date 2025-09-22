@@ -22,6 +22,111 @@ class CloudinaryService {
   }
 
   /**
+   * Upload a single image via backend (recommended approach)
+   */
+  async uploadSingleImage(imageFile, imageType = 'general') {
+    try {
+      // Validate file
+      if (!imageFile) {
+        throw new Error('No image file provided');
+      }
+
+      console.log('🔍 Validating file:', imageFile.name, imageFile.type, imageFile.size);
+      const validation = this.validateImageFile(imageFile);
+      console.log('✅ Validation result:', validation);
+      
+      if (!validation.isValid) {
+        throw new Error(validation.errors.join(', '));
+      }
+
+      const formData = new FormData();
+      formData.append('image', imageFile);
+      formData.append('imageType', imageType);
+
+      console.log(`🔄 Uploading ${imageType} image via backend:`, imageFile.name);
+
+      const response = await this.api.post('/images/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        timeout: 30000, // 30 seconds timeout
+      });
+
+      if (response.data && response.data.success) {
+        console.log('✅ Image uploaded successfully via backend:', response.data.data.url);
+        return {
+          success: true,
+          data: {
+            url: response.data.data.url,
+            publicId: response.data.data.publicId
+          },
+          message: response.data.message || 'Image uploaded successfully'
+        };
+      }
+
+      return {
+        success: false,
+        message: response.data?.message || 'Failed to upload image'
+      };
+    } catch (error) {
+      console.error('❌ Backend image upload error:', error);
+      return {
+        success: false,
+        message: error.response?.data?.message || error.message || 'Failed to upload image'
+      };
+    }
+  }
+
+  /**
+   * Upload a single image directly to Cloudinary (alternative approach)
+   */
+  async uploadImage(imageFile) {
+    try {
+      // Validate file
+      if (!imageFile) {
+        throw new Error('No image file provided');
+      }
+
+      const validation = this.validateImageFile(imageFile);
+      if (!validation.isValid) {
+        throw new Error(validation.errors.join(', '));
+      }
+
+      // Create FormData for direct Cloudinary upload
+      const formData = new FormData();
+      formData.append('file', imageFile);
+      formData.append('upload_preset', import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'ewaste_preset');
+      
+      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+      if (!cloudName) {
+        throw new Error('Cloudinary configuration missing');
+      }
+
+      // Upload directly to Cloudinary
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 30000, // 30 seconds timeout
+        }
+      );
+
+      if (response.data && response.data.secure_url) {
+        console.log('✅ Image uploaded to Cloudinary:', response.data.secure_url);
+        return response.data.secure_url;
+      }
+
+      throw new Error('Upload failed - no URL returned');
+    } catch (error) {
+      console.error('❌ Cloudinary upload error:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Upload profile image
    */
   async uploadProfileImage(imageFile) {
@@ -47,10 +152,10 @@ class CloudinaryService {
 
       const response = await this.api.post('/user/profile/image', formData);
       
-      if (response.data) {
+      if (response.data && response.data.success) {
         return {
           success: true,
-          data: response.data,
+          data: response.data.data,
           message: response.data.message || 'Profile image uploaded successfully'
         };
       }
@@ -75,7 +180,7 @@ class CloudinaryService {
     try {
       const response = await this.api.delete('/user/profile/image');
       
-      if (response.data) {
+      if (response.data && response.data.success) {
         return {
           success: true,
           message: response.data.message || 'Profile image deleted successfully'
@@ -227,7 +332,10 @@ class CloudinaryService {
 
     if (!file) {
       errors.push('No file provided');
-      return errors;
+      return {
+        isValid: false,
+        errors: errors
+      };
     }
 
     // Check file type
@@ -241,12 +349,12 @@ class CloudinaryService {
       errors.push(`File size must be less than ${maxSizeMB}MB`);
     }
 
-    // Check file name
-    if (!file.name || file.name.trim() === '') {
-      errors.push('File must have a valid name');
-    }
+    // File name validation is optional for browser File objects
 
-    return errors;
+    return {
+      isValid: errors.length === 0,
+      errors: errors
+    };
   }
 
   /**

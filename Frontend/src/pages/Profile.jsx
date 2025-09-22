@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ImageUpload from '../components/common/ImageUpload';
+import LocationAutocomplete from '../components/LocationAutocomplete';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -23,6 +24,7 @@ const Profile = () => {
   const [imageUploading, setImageUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [profileData, setProfileData] = useState(null);
+  const [pickupAddress, setPickupAddress] = useState('');
 
   const {
     register,
@@ -46,6 +48,7 @@ const Profile = () => {
       if (user) {
         // Use existing user data from context first
         setProfileData(user);
+        setPickupAddress(user.pickupAddress || '');
         reset({
           name: user.name || '',
           email: user.email || '',
@@ -67,6 +70,7 @@ const Profile = () => {
       const result = await userService.getProfile();
       if (result.success) {
         setProfileData(result.data);
+        setPickupAddress(result.data.pickupAddress || '');
         reset({
           name: result.data.name || '',
           email: result.data.email || '',
@@ -86,12 +90,18 @@ const Profile = () => {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
-      const result = await userService.updateProfile(data);
+      // Include the selected address in the form data
+      const formDataWithAddress = {
+        ...data,
+        pickupAddress: pickupAddress
+      };
+      
+      const result = await userService.updateProfile(formDataWithAddress);
       if (result.success) {
         // Update user context with new data
-        updateUser({ ...user, ...data });
+        updateUser({ ...user, ...formDataWithAddress });
         // Update local profile data
-        setProfileData({ ...profileData, ...data });
+        setProfileData({ ...profileData, ...formDataWithAddress });
         setIsEditing(false); // Exit edit mode after successful update
         toast.success('Profile updated successfully!');
       } else {
@@ -116,6 +126,7 @@ const Profile = () => {
   const handleCancelEdit = () => {
     setIsEditing(false);
     // Reset form to original values
+    setPickupAddress(profileData?.pickupAddress || '');
     reset({
       name: profileData?.name || '',
       email: profileData?.email || '',
@@ -130,13 +141,13 @@ const Profile = () => {
       const result = await cloudinaryService.uploadProfileImage(imageFile);
       if (result.success) {
         // Update user context with new image URL
-        const newImageUrl = result.data.imageUrl;
+        const newImageUrl = result.data.imageUrl || result.data.url;
         const updatedUserData = { ...user, profilePicture: newImageUrl };
         updateUser(updatedUserData);
         setProfileData({ ...profileData, profilePicture: newImageUrl });
         toast.success('Profile image updated successfully!');
       } else {
-        toast.error(result.message);
+        toast.error(result.message || 'Failed to upload profile image');
       }
     } catch (error) {
       console.error('Profile image upload error:', error);
@@ -202,19 +213,6 @@ const Profile = () => {
                 </div>
               </div>
 
-              {/* Account Stats */}
-              <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-neutral-200">
-                <div className="grid grid-cols-2 gap-4 text-center">
-                  <div>
-                    <div className="text-xl sm:text-2xl font-bold text-primary-900">12</div>
-                    <div className="text-xs sm:text-sm text-neutral-500">Total Requests</div>
-                  </div>
-                  <div>
-                    <div className="text-xl sm:text-2xl font-bold text-success">8</div>
-                    <div className="text-xs sm:text-sm text-neutral-500">Completed</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -382,20 +380,20 @@ const Profile = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Pickup Address
                     </label>
-                    <div className="relative">
-                      <div className="absolute top-3 left-0 pl-3 flex items-start pointer-events-none">
-                        <MapPin className="h-5 w-5 text-gray-400" />
-                      </div>
-                      <textarea
-                        {...register('pickupAddress')}
-                        rows={4}
-                        className="input-field pl-10 resize-none"
-                        placeholder="Enter your complete address for pickup"
-                      />
-                    </div>
-                    {errors.pickupAddress && (
-                      <p className="mt-1 text-sm text-red-600">{errors.pickupAddress.message}</p>
-                    )}
+                    <LocationAutocomplete
+                      value={pickupAddress}
+                      onChange={(value) => {
+                        setPickupAddress(value);
+                        setValue('pickupAddress', value, { shouldValidate: true });
+                      }}
+                      placeholder="Start typing your pickup address..."
+                      error={errors.pickupAddress?.message}
+                      required={false}
+                    />
+                    <input
+                      type="hidden"
+                      {...register('pickupAddress')}
+                    />
                   </div>
 
                   {/* Action Buttons */}
@@ -451,21 +449,7 @@ const Profile = () => {
                   </div>
                 </div>
                 
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 bg-gray-50 rounded-lg space-y-2 sm:space-y-0">
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-medium text-gray-900 text-sm sm:text-base">Phone Verification</h4>
-                    <p className="text-xs sm:text-sm text-gray-500">
-                      {(profileData?.phoneVerified || user?.phoneVerified) ? 'Your phone is verified' : 'Verify your phone number'}
-                    </p>
-                  </div>
-                  <div className={`px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium flex-shrink-0 self-start sm:self-center ${
-                    (profileData?.phoneVerified || user?.phoneVerified)
-                      ? 'text-green-600 bg-green-100' 
-                      : 'text-yellow-600 bg-yellow-100'
-                  }`}>
-                    {(profileData?.phoneVerified || user?.phoneVerified) ? 'Verified' : 'Pending'}
-                  </div>
-                </div>
+                
               </div>
             </div>
           </div>

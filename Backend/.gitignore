@@ -34,6 +34,20 @@ build/
 
 ### Environment Variables ###
 .env
+.env.local
+.env.production
 
 ### Upload Directory ###
 uploads/
+
+### Logs ###
+*.log
+logs/
+
+### Temporary Files ###
+*.tmp
+*.temp
+*.sql~
+
+### Production Files ###
+application-prod.properties

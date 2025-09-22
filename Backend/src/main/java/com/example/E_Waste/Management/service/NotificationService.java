@@ -32,6 +32,7 @@ public class NotificationService {
     
     public void sendRequestStatusUpdateEmail(User user, EWasteRequest request) {
         try {
+            log.info("Processing status update email for user {} with status {}", user.getEmail(), request.getStatus());
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             
@@ -52,13 +53,16 @@ public class NotificationService {
             context.setVariable("pickupPersonnel", request.getPickupPersonnel());
             context.setVariable("adminNotes", request.getAdminNotes());
             
-            // Add pickup person details if pickup is scheduled and pickup person email is available
-            if (request.getStatus() == EWasteRequest.RequestStatus.SCHEDULED && 
+            // Add pickup person details if pickup person is assigned (for SCHEDULED, STARTED, PICKED_UP, COMPLETED statuses)
+            if ((request.getStatus() == EWasteRequest.RequestStatus.SCHEDULED || 
+                 request.getStatus() == EWasteRequest.RequestStatus.STARTED ||
+                 request.getStatus() == EWasteRequest.RequestStatus.PICKED_UP ||
+                 request.getStatus() == EWasteRequest.RequestStatus.COMPLETED) && 
                 request.getPickupPersonEmail() != null) {
                 Optional<PickupPerson> pickupPersonOpt = pickupPersonRepository.findByEmail(request.getPickupPersonEmail());
                 if (pickupPersonOpt.isPresent()) {
                     PickupPerson pickupPerson = pickupPersonOpt.get();
-                    context.setVariable("pickupPersonName", pickupPerson.getFirstName() + " " + pickupPerson.getLastName());
+                    context.setVariable("pickupPersonName", pickupPerson.getFullName());
                     context.setVariable("pickupPersonPhone", pickupPerson.getPhoneNumber());
                     context.setVariable("pickupPersonEmail", pickupPerson.getEmail());
                     context.setVariable("pickupPersonEmployeeId", pickupPerson.getEmployeeId());
@@ -73,7 +77,9 @@ public class NotificationService {
                 }
             }
             
-            String htmlContent = templateEngine.process(getEmailTemplate(request.getStatus()), context);
+            String templateName = getEmailTemplate(request.getStatus());
+            log.info("Using email template: {} for status: {}", templateName, request.getStatus());
+            String htmlContent = templateEngine.process(templateName, context);
             helper.setText(htmlContent, true);
             
             mailSender.send(message);
@@ -81,6 +87,10 @@ public class NotificationService {
             
         } catch (MessagingException e) {
             log.error("❌ Failed to send status update email to user: {}", user.getEmail(), e);
+            throw new RuntimeException("Failed to send email", e);
+        } catch (Exception e) {
+            log.error("❌ Unexpected error sending status update email to user: {}", user.getEmail(), e);
+            throw new RuntimeException("Failed to send email", e);
         }
     }
     
@@ -89,10 +99,8 @@ public class NotificationService {
             case APPROVED -> "✅ Your E-Waste Request has been Approved";
             case REJECTED -> "❌ Your E-Waste Request has been Rejected";
             case SCHEDULED -> "📅 Your E-Waste Pickup has been Scheduled";
-            case STARTED_TO_USER -> "🚛 Pickup Person Started Journey to Your Location";
-            case ON_THE_WAY_TO_USER -> "🚚 Pickup Person is On the Way to You";
+            case STARTED -> "🚛 Pickup Person Started Journey to Your Location";
             case PICKED_UP -> "📦 Your E-Waste Items have been Picked Up";
-            case ON_THE_WAY_BACK -> "🚛 Pickup Person is Returning with Your Items";
             case COMPLETED -> "✅ Your E-Waste Pickup has been Completed";
             case CANCELLED -> "❌ Your E-Waste Request has been Cancelled";
             default -> "📋 E-Waste Request Status Update";
@@ -102,13 +110,11 @@ public class NotificationService {
     private String getEmailTemplate(EWasteRequest.RequestStatus status) {
         return switch (status) {
             case APPROVED -> "request-approved";
-            case REJECTED -> "request-rejected";
+            case REJECTED -> "request-rejected-new";
             case SCHEDULED -> "request-scheduled";
-            case STARTED_TO_USER -> "pickup-started";
-            case ON_THE_WAY_TO_USER -> "pickup-on-way-to-user";
-            case PICKED_UP -> "pickup-picked-up";
-            case ON_THE_WAY_BACK -> "pickup-on-way-back";
-            case COMPLETED -> "request-completed";
+            case STARTED -> "request-in-progress-new";
+            case PICKED_UP -> "pickup-picked-up-new";
+            case COMPLETED -> "request-completed-new";
             case CANCELLED -> "request-cancelled";
             default -> "status-update";
         };

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Completed - E-Waste Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background: #f8fafc; }
+        .email-container { max-width: 680px; margin: 20px auto; background: #ffffff; box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .header { background: linear-gradient(135deg, #10b981, #059669, #047857); color: white; padding: 50px 40px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="celebration" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="2" fill="rgba(255,255,255,0.08)"/><path d="M10 10 L20 20 M20 10 L10 20" stroke="rgba(255,255,255,0.1)" stroke-width="2"/><circle cx="5" cy="5" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23celebration)"/></svg>'); opacity: 0.4; }
+        .header-content { position: relative; z-index: 1; }
+        .logo { width: 80px; height: 80px; background: rgba(255,255,255,0.15); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 32px; backdrop-filter: blur(10px); }
+        .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
+        .header p { font-size: 18px; opacity: 0.95; font-weight: 300; }
+        .content { padding: 50px 40px; background: #ffffff; }
+        .greeting { font-size: 20px; color: #1a202c; margin-bottom: 30px; text-align: center; font-weight: 600; }
+        .status-section { text-align: center; margin: 35px 0; }
+        .status-badge { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px 32px; border-radius: 50px; font-weight: 700; display: inline-block; font-size: 16px; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.25); letter-spacing: 0.5px; }
+        .completion-card { background: linear-gradient(135deg, #f0fff4, #c6f6d5); padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #9ae6b4; text-align: center; }
+        .completion-card h3 { color: #22543d; font-size: 20px; margin-bottom: 15px; }
+        .completion-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-item { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat-value { font-size: 24px; font-weight: 700; color: #2f855a; }
+        .stat-label { font-size: 12px; color: #4a5568; text-transform: uppercase; font-weight: 600; margin-top: 5px; }
+        .impact-section { background: linear-gradient(135deg, #ebf8ff, #bee3f8); padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #90cdf4; }
+        .impact-section h4 { color: #2c5282; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+        .impact-section h4::before { content: '🌍'; margin-right: 8px; }
+        .impact-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .impact-item { background: white; padding: 15px; border-radius: 8px; text-align: center; }
+        .impact-icon { font-size: 24px; margin-bottom: 8px; }
+        .impact-text { font-size: 14px; color: #2c5282; font-weight: 500; }
+        .certificate-section { background: linear-gradient(135deg, #fef5e7, #fed7aa); border: 1px solid #f6ad55; border-radius: 12px; padding: 25px; margin: 25px 0; text-align: center; }
+        .certificate-section h4 { color: #c05621; margin-bottom: 15px; }
+        .certificate-id { background: white; padding: 10px 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-weight: 600; color: #c05621; display: inline-block; margin: 10px 0; }
+        .thank-you-section { background: linear-gradient(135deg, #fdf2f8, #fce7f3); border: 1px solid #f3a8d3; border-radius: 12px; padding: 25px; margin: 25px 0; text-align: center; }
+        .thank-you-section h4 { color: #be185d; margin-bottom: 15px; }
+        .thank-you-section p { color: #9d174d; }
+        .cta-section { text-align: center; margin: 35px 0; }
+        .btn { background: linear-gradient(135deg, #48bb78, #38a169); color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3); transition: all 0.3s ease; margin: 0 10px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(72, 187, 120, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #4299e1, #3182ce); box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3); }
+        .footer { background: #2d3748; color: #a0aec0; padding: 30px; text-align: center; }
+        .footer-logo { font-size: 20px; font-weight: 700; color: #48bb78; margin-bottom: 10px; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: #48bb78; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        @media (max-width: 600px) {
+            .email-container { margin: 10px; border-radius: 12px; }
+            .header, .content { padding: 25px 20px; }
+            .completion-stats, .impact-list { grid-template-columns: 1fr; }
+            .btn { display: block; margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">🎉</div>
+                <h1>Mission Accomplished!</h1>
+                <p>Your e-waste has been successfully processed</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Congratulations <strong th:text="${userName}">User</strong>! 🎊
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 30px;">Your e-waste pickup request has been successfully completed! Thank you for taking a significant step towards environmental sustainability.</p>
+            
+            <div class="status-section">
+                <div class="status-badge">✅ COMPLETED</div>
+            </div>
+            
+            <div class="completion-card">
+                <h3>🏆 Request Summary</h3>
+                <div class="completion-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">#<span th:text="${requestId}">12345</span></div>
+                        <div class="stat-label">Request ID</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" th:text="${deviceType}">Laptop</div>
+                        <div class="stat-label">Device Type</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" th:text="${completedDate}">Jan 25, 2024</div>
+                        <div class="stat-label">Completed On</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="impact-section">
+                <h4>Your Environmental Impact</h4>
+                <div class="impact-list">
+                    <div class="impact-item">
+                        <div class="impact-icon">♻️</div>
+                        <div class="impact-text">Prevented toxic materials from entering landfills</div>
+                    </div>
+                    <div class="impact-item">
+                        <div class="impact-icon">🌱</div>
+                        <div class="impact-text">Enabled recovery of valuable materials</div>
+                    </div>
+                    <div class="impact-item">
+                        <div class="impact-icon">💧</div>
+                        <div class="impact-text">Reduced water and soil contamination</div>
+                    </div>
+                    <div class="impact-item">
+                        <div class="impact-icon">🌍</div>
+                        <div class="impact-text">Contributed to a sustainable future</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="certificate-section">
+                <h4>📜 Disposal Certificate</h4>
+                <p>Your e-waste has been processed according to environmental standards.</p>
+                <div class="certificate-id">CERT-<span th:text="${requestId}">12345</span>-2024</div>
+                <p style="font-size: 12px; color: #9c4221; margin-top: 10px;">Keep this certificate for your records</p>
+            </div>
+            
+            <div class="thank-you-section">
+                <h4>💚 Thank You for Making a Difference!</h4>
+                <p>By choosing responsible e-waste disposal, you've joined thousands of environmentally conscious individuals working towards a cleaner, greener planet. Every device properly recycled makes a meaningful impact!</p>
+            </div>
+            
+            <div class="cta-section">
+                <a href="http://localhost:5173/dashboard" class="btn">📊 View Dashboard</a>
+                <a href="http://localhost:5173/request-pickup" class="btn btn-secondary">📱 Schedule Another Pickup</a>
+            </div>
+            
+            <p style="text-align: center;">We hope you'll continue to choose sustainable e-waste management for all your future needs! 🌟</p>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-logo">♻️ E-Waste Management Portal</div>
+            <p>Building a Sustainable Tomorrow, One Device at a Time</p>
+            <div class="social-links">
+                <a href="#">Environmental Impact Report</a> | 
+                <a href="#">Recycling Guidelines</a> | 
+                <a href="#">Contact Support</a>
+            </div>
+            <p style="font-size: 12px; margin-top: 15px;">This is an automated message. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

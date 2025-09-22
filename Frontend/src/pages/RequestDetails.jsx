@@ -20,9 +20,10 @@ import {
   CheckCircle,
   XCircle,
   Eye,
-  X
+  Truck
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ImageModal from '../components/ImageModal';
 
 const RequestDetails = () => {
   const { id } = useParams();
@@ -30,8 +31,8 @@ const RequestDetails = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [request, setRequest] = useState(null);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState(null);
+
 
   useEffect(() => {
     if (id) {
@@ -167,14 +168,12 @@ const RequestDetails = () => {
     }
   };
 
-  const openImageModal = (imageUrl) => {
-    setSelectedImage(imageUrl);
-    setImageModalOpen(true);
-  };
-
-  const closeImageModal = () => {
-    setSelectedImage(null);
-    setImageModalOpen(false);
+  const openImageModal = (imageUrl, index) => {
+    setModalImage({
+      url: imageUrl,
+      label: `Device Image ${index + 1}`,
+      type: `device_image_${index + 1}`
+    });
   };
 
   if (loading) {
@@ -338,17 +337,23 @@ const RequestDetails = () => {
                   <span className="text-sm text-neutral-500">({request.imageUrls.length} images)</span>
                 </div>
                 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-4">
                   {request.imageUrls.map((imageUrl, index) => (
-                    <div key={index} className="relative group">
+                    <div 
+                      key={index} 
+                      className="relative group cursor-pointer"
+                      onClick={() => openImageModal(imageUrl, index)}
+                    >
                       <img
                         src={imageUrl}
                         alt={`Device ${index + 1}`}
-                        className="w-full h-24 sm:h-32 object-cover rounded-lg border border-neutral-200 cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => openImageModal(imageUrl)}
+                        className="w-full h-20 sm:h-24 md:h-28 lg:h-32 object-cover rounded-lg border border-neutral-200 hover:opacity-90 transition-all duration-200 hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity flex items-center justify-center rounded-lg">
-                        <Eye className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center rounded-lg">
+                        <Eye className="h-5 w-5 sm:h-6 sm:w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                      </div>
+                      <div className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-white bg-opacity-80 rounded-full p-0.5 sm:p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-neutral-600" />
                       </div>
                     </div>
                   ))}
@@ -414,6 +419,67 @@ const RequestDetails = () => {
               </div>
             )}
 
+            {/* Assigned Pickup Person */}
+            {(request.pickupPersonName || request.pickupPersonEmail || request.pickupPersonPhone || request.assignedPickupPerson) && (
+              <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="p-2 bg-green-100 rounded-lg">
+                    <Truck className="h-5 w-5 text-green-700" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-primary-900">Assigned Pickup Person</h3>
+                </div>
+                
+                <div className="space-y-3">
+                  {(request.pickupPersonName || request.assignedPickupPerson?.fullName) && (
+                    <div className="flex items-center space-x-3">
+                      <User className="h-4 w-4 text-neutral-500" />
+                      <span className="text-sm text-neutral-900">
+                        {request.pickupPersonName || request.assignedPickupPerson?.fullName}
+                      </span>
+                    </div>
+                  )}
+                  
+                  {(request.pickupPersonEmail || request.assignedPickupPerson?.email) && (
+                    <div className="flex items-center space-x-3">
+                      <Mail className="h-4 w-4 text-neutral-500" />
+                      <span className="text-sm text-neutral-900">
+                        {request.pickupPersonEmail || request.assignedPickupPerson?.email}
+                      </span>
+                    </div>
+                  )}
+                  
+                  {(request.pickupPersonPhone || request.assignedPickupPerson?.phoneNumber) && (
+                    <div className="flex items-center space-x-3">
+                      <Phone className="h-4 w-4 text-neutral-500" />
+                      <span className="text-sm text-neutral-900">
+                        {request.pickupPersonPhone || request.assignedPickupPerson?.phoneNumber}
+                      </span>
+                    </div>
+                  )}
+                  
+                  {(request.assignedPickupPerson?.employeeId) && (
+                    <div className="flex items-center space-x-3">
+                      <FileText className="h-4 w-4 text-neutral-500" />
+                      <span className="text-sm text-neutral-600">Employee ID:</span>
+                      <span className="text-sm text-neutral-900">
+                        {request.assignedPickupPerson.employeeId}
+                      </span>
+                    </div>
+                  )}
+                  
+                  {request.assignedAt && (
+                    <div className="flex items-center space-x-3">
+                      <Calendar className="h-4 w-4 text-neutral-500" />
+                      <span className="text-sm text-neutral-600">Assigned on:</span>
+                      <span className="text-sm text-neutral-900">
+                        {formatDate(request.assignedAt)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Admin Notes */}
             {request.adminNotes && (
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
@@ -434,23 +500,14 @@ const RequestDetails = () => {
       </div>
 
       {/* Image Modal */}
-      {imageModalOpen && selectedImage && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-          <div className="relative max-w-4xl max-h-full">
-            <button
-              onClick={closeImageModal}
-              className="absolute -top-4 -right-4 p-2 bg-white rounded-full shadow-lg hover:bg-neutral-100 transition-colors z-10"
-            >
-              <X className="h-6 w-6 text-neutral-600" />
-            </button>
-            <img
-              src={selectedImage}
-              alt="Device"
-              className="max-w-full max-h-[80vh] object-contain rounded-lg"
-            />
-          </div>
-        </div>
-      )}
+      <ImageModal
+        isOpen={!!modalImage}
+        onClose={() => setModalImage(null)}
+        imageUrl={modalImage?.url}
+        imageLabel={modalImage?.label}
+        imageType={modalImage?.type}
+      />
+
     </div>
   );
 };

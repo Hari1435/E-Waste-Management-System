@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Update - E-Waste Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2d3748; background: #f8fafc; }
+        .email-container { max-width: 680px; margin: 20px auto; background: #ffffff; box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .header { background: linear-gradient(135deg, #ef4444, #dc2626, #b91c1c); color: white; padding: 50px 40px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="attention" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="2" fill="rgba(255,255,255,0.08)"/><path d="M15 8 L15 18 M15 22 L15 22" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-linecap="round"/></pattern></defs><rect width="100" height="100" fill="url(%23attention)"/></svg>'); opacity: 0.4; }
+        .header-content { position: relative; z-index: 1; }
+        .logo { width: 80px; height: 80px; background: rgba(255,255,255,0.15); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 32px; backdrop-filter: blur(10px); }
+        .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
+        .header p { font-size: 18px; opacity: 0.95; font-weight: 300; }
+        .content { padding: 50px 40px; background: #ffffff; }
+        .greeting { font-size: 20px; color: #1a202c; margin-bottom: 30px; font-weight: 600; }
+        .status-section { text-align: center; margin: 35px 0; }
+        .status-badge { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 16px 32px; border-radius: 50px; font-weight: 700; display: inline-block; font-size: 16px; box-shadow: 0 8px 25px rgba(239, 68, 68, 0.25); letter-spacing: 0.5px; }
+        .details-card { background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 35px; border-radius: 16px; margin: 35px 0; border: 2px solid #fbbf24; box-shadow: 0 4px 15px rgba(251, 191, 36, 0.1); }
+        .details-card h3 { color: #92400e; font-size: 20px; margin-bottom: 25px; display: flex; align-items: center; font-weight: 700; }
+        .details-card h3::before { content: '📋'; margin-right: 12px; font-size: 24px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .detail-item { background: rgba(255,255,255,0.7); padding: 20px; border-radius: 12px; border: 1px solid #fcd34d; }
+        .detail-label { font-weight: 700; color: #78350f; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .detail-value { color: #92400e; font-weight: 600; font-size: 16px; word-break: break-word; }
+        .reason-section { background: linear-gradient(135deg, #fef2f2, #fecaca); border: 2px solid #f87171; border-radius: 16px; padding: 35px; margin: 35px 0; box-shadow: 0 4px 15px rgba(248, 113, 113, 0.1); }
+        .reason-section h4 { color: #991b1b; margin-bottom: 20px; display: flex; align-items: center; font-size: 18px; font-weight: 700; }
+        .reason-section h4::before { content: '💬'; margin-right: 12px; font-size: 22px; }
+        .reason-text { color: #7f1d1d; background: rgba(255,255,255,0.8); padding: 20px; border-radius: 12px; font-style: italic; font-size: 15px; line-height: 1.7; }
+        .next-steps { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid #93c5fd; border-radius: 16px; padding: 35px; margin: 35px 0; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1); }
+        .next-steps h4 { color: #1e40af; margin-bottom: 20px; display: flex; align-items: center; font-size: 18px; font-weight: 700; }
+        .next-steps h4::before { content: '💡'; margin-right: 12px; font-size: 22px; }
+        .next-steps ul { color: #1d4ed8; padding-left: 25px; font-size: 15px; line-height: 1.8; }
+        .next-steps li { margin-bottom: 12px; font-weight: 500; }
+        .support-section { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #bbf7d0; border-radius: 16px; padding: 35px; margin: 35px 0; text-align: center; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.1); }
+        .support-section h4 { color: #166534; margin-bottom: 15px; font-size: 18px; font-weight: 700; }
+        .support-section p { color: #047857; margin-bottom: 20px; font-size: 15px; }
+        .cta-section { text-align: center; margin: 45px 0; }
+        .btn { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 18px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 700; font-size: 16px; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3); transition: all 0.3s ease; margin: 8px 12px; letter-spacing: 0.3px; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); }
+        .btn-secondary:hover { box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4); }
+        .footer { background: linear-gradient(135deg, #1f2937, #111827); color: #d1d5db; padding: 40px; text-align: center; }
+        .footer-logo { font-size: 24px; font-weight: 800; color: #ef4444; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+        .footer-logo::before { content: '♻️'; margin-right: 10px; font-size: 28px; }
+        .footer-links { margin: 25px 0; }
+        .footer-links a { color: #ef4444; text-decoration: none; margin: 0 15px; font-size: 15px; font-weight: 500; transition: color 0.3s ease; }
+        .footer-links a:hover { color: #f87171; }
+        @media (max-width: 768px) {
+            .email-container { margin: 10px; border-radius: 16px; }
+            .header, .content { padding: 30px 25px; }
+            .detail-grid { grid-template-columns: 1fr; gap: 15px; }
+            .detail-item { padding: 15px; }
+            .btn { display: block; margin: 12px 0; padding: 16px 24px; }
+            .header h1 { font-size: 28px; }
+            .logo { width: 70px; height: 70px; font-size: 28px; }
+        }
+        @media (max-width: 480px) {
+            .header, .content { padding: 25px 20px; }
+            .details-card, .reason-section, .next-steps, .support-section { padding: 25px; }
+            .header h1 { font-size: 24px; }
+            .header p { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">📝</div>
+                <h1>Request Update</h1>
+                <p>We've reviewed your e-waste pickup request</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello <strong th:text="${userName}">User</strong>! 👋
+            </div>
+            
+            <p>Thank you for submitting your e-waste pickup request. After careful review, we need to provide you with an update regarding your submission.</p>
+            
+            <div class="status-section">
+                <div class="status-badge">📋 REQUIRES ATTENTION</div>
+            </div>
+            
+            <div class="details-card">
+                <h3>Request Details</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Request ID</div>
+                        <div class="detail-value">#<span th:text="${requestId}">12345</span></div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Device Type</div>
+                        <div class="detail-value" th:text="${deviceType}">Laptop</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Brand</div>
+                        <div class="detail-value" th:text="${brand}">Dell</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Model</div>
+                        <div class="detail-value" th:text="${model}">Inspiron</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Submitted On</div>
+                        <div class="detail-value" th:text="${submittedDate}">Jan 20, 2024</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="reason-section">
+                <h4>Admin Feedback</h4>
+                <div class="reason-text" th:text="${adminNotes}">
+                    We need additional information about the device condition and any accessories included. Please provide more details about the item's current state.
+                </div>
+            </div>
+            
+            <div class="next-steps">
+                <h4>What you can do next</h4>
+                <ul>
+                    <li>Review the feedback provided above</li>
+                    <li>Submit a new request with the requested information</li>
+                    <li>Contact our support team if you need clarification</li>
+                    <li>Check our guidelines for acceptable e-waste items</li>
+                </ul>
+            </div>
+            
+            <div class="support-section">
+                <h4>🤝 Need Help?</h4>
+                <p>Our support team is here to assist you with any questions about the e-waste pickup process.</p>
+            </div>
+            
+            <div class="cta-section">
+                <a href="http://localhost:5173/request-pickup" class="btn">📱 Submit New Request</a>
+                <a href="mailto:support@ewaste.com" class="btn btn-secondary">💬 Contact Support</a>
+            </div>
+            
+            <p>We appreciate your commitment to responsible e-waste disposal and look forward to helping you with your future requests! 🌱</p>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-logo">E-Waste Management Portal</div>
+            <p style="font-size: 16px; margin-bottom: 10px;">Committed to Sustainable Technology Solutions</p>
+            <div class="footer-links">
+                <a href="#">E-Waste Guidelines</a>
+                <a href="#">FAQ</a>
+                <a href="#">Contact Support</a>
+                <a href="#">Resubmission Guide</a>
+            </div>
+            <p style="font-size: 13px; margin-top: 20px; opacity: 0.8;">This is an automated notification from the E-Waste Management Portal. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

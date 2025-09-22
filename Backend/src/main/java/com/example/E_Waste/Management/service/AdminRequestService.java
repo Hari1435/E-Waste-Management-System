@@ -5,6 +5,7 @@ import com.example.E_Waste.Management.entity.EWasteRequest;
 import com.example.E_Waste.Management.entity.RequestImage;
 import com.example.E_Waste.Management.entity.User;
 import com.example.E_Waste.Management.repository.EWasteRequestRepository;
+import com.example.E_Waste.Management.repository.PickupPersonRepository;
 import com.example.E_Waste.Management.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ public class AdminRequestService {
     private final EWasteRequestRepository requestRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final PickupPersonRepository pickupPersonRepository;
     
     public Page<AdminRequestResponseDto> getAllRequests(AdminRequestFilterDto filterDto) {
         Specification<EWasteRequest> spec = createSpecification(filterDto);
@@ -68,10 +70,15 @@ public class AdminRequestService {
         // Send notification if status changed
         if (!oldStatus.equals(updateDto.getStatus())) {
             try {
+                log.info("Sending status update email for request {} from {} to {}", 
+                    request.getId(), oldStatus, updateDto.getStatus());
                 notificationService.sendRequestStatusUpdateEmail(request.getUser(), savedRequest);
+                log.info("Status update email sent successfully for request {}", request.getId());
             } catch (Exception e) {
                 log.error("Failed to send notification email for request {}", request.getId(), e);
             }
+        } else {
+            log.info("Status unchanged for request {}, no email sent", request.getId());
         }
         
         log.info("Request {} status updated from {} to {} by admin", 
@@ -216,6 +223,23 @@ public class AdminRequestService {
         dto.setRejectionReason(request.getRejectionReason());
         dto.setScheduledDate(request.getScheduledDate());
         dto.setPickupPersonnel(request.getPickupPersonnel());
+        dto.setPickupPersonEmail(request.getPickupPersonEmail());
+        
+        // Fetch pickup person details if assigned
+        if (request.getPickupPersonEmail() != null && !request.getPickupPersonEmail().isEmpty()) {
+            try {
+                // Find pickup person by email using repository directly
+                var pickupPersonOpt = pickupPersonRepository.findByEmail(request.getPickupPersonEmail());
+                if (pickupPersonOpt.isPresent()) {
+                    var pickupPerson = pickupPersonOpt.get();
+                    dto.setPickupPersonName(pickupPerson.getFullName());
+                    dto.setPickupPersonPhone(pickupPerson.getPhoneNumber());
+                }
+            } catch (Exception e) {
+                log.warn("Failed to fetch pickup person details for email: {}", request.getPickupPersonEmail(), e);
+            }
+        }
+        
         dto.setAdminNotes(request.getAdminNotes());
         dto.setCreatedAt(request.getCreatedAt());
         dto.setUpdatedAt(request.getUpdatedAt());
