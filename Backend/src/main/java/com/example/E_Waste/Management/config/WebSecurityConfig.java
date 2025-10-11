@@ -1,7 +1,7 @@
 package com.example.E_Waste.Management.config;
 
-import com.example.E_Waste.Management.security.AuthEntryPointJwt;
-import com.example.E_Waste.Management.security.AuthTokenFilter;
+import com.example.E_Waste.Management.security.JwtAuthenticationEntryPoint;
+import com.example.E_Waste.Management.security.JwtAuthenticationFilter;
 import com.example.E_Waste.Management.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -27,76 +27,95 @@ import java.util.Arrays;
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig {
+
+    @Autowired
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
     
     @Autowired
-    UserDetailsServiceImpl userDetailsService;
-    
-    @Autowired
-    private AuthEntryPointJwt unauthorizedHandler;
-    
+    private UserDetailsServiceImpl userDetailsService;
+
     @Bean
-    public AuthTokenFilter authenticationJwtTokenFilter() {
-        return new AuthTokenFilter();
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
-    
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
-        
         return authProvider;
     }
-    
+
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
-        return authConfig.getAuthenticationManager();
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
-    
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-    
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
-            .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/api/auth/login", "/api/auth/signin", "/api/auth/register", "/api/auth/signout").permitAll()
-                    .requestMatchers("/api/auth/send-registration-otp", "/api/auth/verify-registration-otp", "/api/auth/resend-registration-otp").permitAll()
-                    .requestMatchers("/api/public/**").permitAll()
-                    .requestMatchers("/api/debug/**").permitAll()  // Allow debug endpoints
-                    .requestMatchers("/uploads/**").permitAll()
-                    .requestMatchers("/api/health/**").permitAll()
-                    .requestMatchers("/api/config/**").permitAll()  // Allow config endpoints
-                    .requestMatchers("/api/device-types/**").permitAll()  // Allow device types
-                    .requestMatchers("/api/device-conditions/**").permitAll()  // Allow device conditions
-                    .requestMatchers("/api/time-slots/**").permitAll()  // Allow time slots
-                    .requestMatchers("/api/admin/init/**").permitAll()  // Allow admin initialization
-                    .requestMatchers("/api/init/**").permitAll()  // Allow initialization endpoints
-                    .requestMatchers("/api/email/test-admin-notification").permitAll()  // Allow email testing
-                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                    .requestMatchers("/api/pickup-otp/**").hasAnyRole("PICKUP_PERSON", "ADMIN")
-                    .requestMatchers("/api/pickup-persons/**").hasAnyRole("PICKUP_PERSON", "ADMIN")
-                    .anyRequest().authenticated()
+            .authenticationProvider(authenticationProvider())
+            .authorizeHttpRequests(auth -> auth
+                // Public endpoints
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/health/**").permitAll()
+                .requestMatchers("/api/debug/**").permitAll()
+                .requestMatchers("/api/config/**").permitAll()
+                .requestMatchers("/api/device-types/**").permitAll()
+                .requestMatchers("/api/device-conditions/**").permitAll()
+                .requestMatchers("/api/time-slots/**").permitAll()
+                .requestMatchers("/api/admin/init/**").permitAll()
+                .requestMatchers("/api/init/**").permitAll()
+                .requestMatchers("/api/pickup-person/auth/**").permitAll()
+                .requestMatchers("/api/chatbot/**").permitAll()
+                .requestMatchers("/api/faq/**").permitAll()
+                .requestMatchers("/api/email/**").permitAll()
+                // All other requests require authentication
+                .anyRequest().authenticated()
             );
-        
-        http.authenticationProvider(authenticationProvider());
-        http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-        
+
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
-    
+
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("*"));
-        configuration.setAllowCredentials(true);
+        
+        // Allow all origins for development
+        configuration.addAllowedOriginPattern("*");
+        configuration.setAllowCredentials(false); // Set to false when using wildcard origins
+        
+        // Specific origins for production
+        configuration.addAllowedOrigin("http://localhost:3000");
+        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.addAllowedOrigin("http://localhost:5174");
+        configuration.addAllowedOrigin("http://127.0.0.1:5173");
+        configuration.addAllowedOrigin("http://127.0.0.1:3000");
+        
+        // Allow all methods
+        configuration.addAllowedMethod("*");
+        
+        // Allow all headers
+        configuration.addAllowedHeader("*");
+        
+        // Expose headers that frontend might need
+        configuration.addExposedHeader("Authorization");
+        configuration.addExposedHeader("Content-Type");
+        configuration.addExposedHeader("Accept");
+        configuration.addExposedHeader("X-Requested-With");
+        configuration.addExposedHeader("Access-Control-Allow-Origin");
+        
+        // Cache preflight response for 1 hour
+        configuration.setMaxAge(3600L);
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

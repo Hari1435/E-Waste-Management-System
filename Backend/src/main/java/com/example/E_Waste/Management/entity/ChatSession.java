@@ -57,4 +57,45 @@ public class ChatSession {
     public enum SessionStatus {
         ACTIVE, INACTIVE, CLOSED
     }
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public String getSessionId() {
+        return sessionId;
+    }
+    
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
+    }
+    
+    public Long getUserId() {
+        return userId;
+    }
+    
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+    
+    public SessionStatus getStatus() {
+        return status;
+    }
+    
+    public void setStatus(SessionStatus status) {
+        this.status = status;
+    }
+    
+    public LocalDateTime getLastActivity() {
+        return lastActivity;
+    }
+    
+    public void setLastActivity(LocalDateTime lastActivity) {
+        this.lastActivity = lastActivity;
+    }
+    
+    public String getUserEmail() {
+        return userEmail;
+    }
+    
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
 }

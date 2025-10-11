@@ -148,6 +148,26 @@ public class UserService {
         return userRepository.save(user);
     }
     
+    public int cleanupDuplicateAdmins() {
+        // Find all admin users
+        List<User> adminUsers = userRepository.findByRole("ADMIN");
+        
+        int removedCount = 0;
+        String primaryAdminEmail = "ahsk321@gmail.com";
+        
+        for (User admin : adminUsers) {
+            // Keep only the primary admin (ahsk321@gmail.com)
+            if (!primaryAdminEmail.equals(admin.getEmail())) {
+                System.out.println("🗑️ Removing duplicate admin: " + admin.getEmail() + " (ID: " + admin.getId() + ")");
+                userRepository.delete(admin);
+                removedCount++;
+            }
+        }
+        
+        System.out.println("✅ Cleanup completed. Removed " + removedCount + " duplicate admin accounts.");
+        return removedCount;
+    }
+    
     public User findById(Long userId) {
         return userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found"));
@@ -161,5 +181,66 @@ public class UserService {
             System.out.println("📧 Admin emails found: " + admins.stream().map(User::getEmail).toList());
         }
         return admins;
+    }
+    
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+    
+    public User createUser(com.example.E_Waste.Management.dto.SignupRequest signupRequest) {
+        if (userRepository.existsByEmail(signupRequest.getEmail())) {
+            throw new RuntimeException("Email is already in use!");
+        }
+        
+        if (signupRequest.getPhone() != null && userRepository.existsByPhone(signupRequest.getPhone())) {
+            throw new RuntimeException("Phone number is already in use!");
+        }
+        
+        // For test users, skip OTP verification
+        boolean isTestUser = signupRequest.getEmail().equals("test@example.com");
+        if (!isTestUser) {
+            // Check if email has been verified with OTP (for regular users)
+            if (!otpService.hasVerifiedRegistrationOtp(signupRequest.getEmail())) {
+                throw new RuntimeException("Email verification required! Please verify your email with OTP before registering.");
+            }
+        }
+        
+        User user = new User();
+        user.setName(signupRequest.getName());
+        user.setEmail(signupRequest.getEmail());
+        user.setPhone(signupRequest.getPhone());
+        user.setPassword(passwordEncoder.encode(signupRequest.getPassword()));
+        user.setPickupAddress(signupRequest.getPickupAddress());
+        user.setRole(User.Role.USER);
+        user.setEmailVerified(isTestUser); // Test user is pre-verified
+        user.setPhoneVerified(false);
+        user.setActive(true);
+        
+        User savedUser = userRepository.save(user);
+        System.out.println("✅ User created successfully: " + savedUser.getEmail());
+        
+        return savedUser;
+    }
+    
+    public User createAdminDirectly(com.example.E_Waste.Management.dto.SignupRequest signupRequest) {
+        if (userRepository.existsByEmail(signupRequest.getEmail())) {
+            throw new RuntimeException("Email is already in use!");
+        }
+        
+        User user = new User();
+        user.setName(signupRequest.getName());
+        user.setEmail(signupRequest.getEmail());
+        user.setPhone(signupRequest.getPhone());
+        user.setPassword(passwordEncoder.encode(signupRequest.getPassword()));
+        user.setPickupAddress(signupRequest.getPickupAddress());
+        user.setRole(User.Role.ADMIN); // Set as ADMIN
+        user.setEmailVerified(true); // Admin is pre-verified
+        user.setPhoneVerified(false);
+        user.setActive(true);
+        
+        User savedUser = userRepository.save(user);
+        System.out.println("✅ Admin user created successfully: " + savedUser.getEmail());
+        
+        return savedUser;
     }
 }

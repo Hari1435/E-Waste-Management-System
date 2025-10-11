@@ -35,10 +35,15 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const result = await authService.login({ email, password });
+    const result = await authService.login(email, password);
     
     if (result.success) {
       setUser(result.user);
+      
+      // Add a small delay to ensure the token is properly set in localStorage
+      // before any subsequent API calls are made
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
       toast.success('Login successful!');
       return { success: true, user: result.user };
     } else {

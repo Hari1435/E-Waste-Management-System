@@ -25,17 +25,71 @@ api.interceptors.request.use(
     }
 );
 
-// Response interceptor to handle errors
+// Response interceptor to handle errors with retry logic
 api.interceptors.response.use(
     (response) => {
         return response;
     },
-    (error) => {
+    async (error) => {
+        const originalRequest = error.config;
+        
+        console.log('API Error:', error.config?.url, error.response?.status, error.response?.data);
+        
         if (error.response?.status === 401) {
-            // Token expired or invalid
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
+            console.log('401 Unauthorized error for:', error.config?.url);
+            console.log('Current token exists:', !!localStorage.getItem('token'));
+            
+            // Check if this is a login-related endpoint - don't retry for these
+            const isAuthEndpoint = error.config?.url?.includes('/auth/');
+            
+            if (!isAuthEndpoint && !originalRequest._retry) {
+                originalRequest._retry = true;
+                
+                const currentToken = localStorage.getItem('token');
+                const currentUser = localStorage.getItem('user');
+                
+                if (currentToken && currentUser) {
+                    console.log('🔄 Retrying request with existing token after brief delay...');
+                    
+                    // Wait a bit and retry the request
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    
+                    // Ensure the token is set in the retry request
+                    originalRequest.headers.Authorization = `Bearer ${currentToken}`;
+                    
+                    try {
+                        return await api(originalRequest);
+                    } catch (retryError) {
+                        console.log('❌ Retry failed, checking if we should redirect...');
+                        
+                        // If retry also fails, check if we should redirect
+                        setTimeout(() => {
+                            const stillHasToken = localStorage.getItem('token');
+                            const stillHasUser = localStorage.getItem('user');
+                            
+                            if (!stillHasToken || !stillHasUser) {
+                                console.log('No valid authentication found after retry, redirecting to login');
+                                localStorage.removeItem('token');
+                                localStorage.removeItem('user');
+                                
+                                if (!window.location.pathname.includes('/login')) {
+                                    window.location.href = '/login';
+                                }
+                            }
+                        }, 100);
+                        
+                        return Promise.reject(retryError);
+                    }
+                } else {
+                    console.log('No authentication data found, redirecting to login');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    
+                    if (!window.location.pathname.includes('/login')) {
+                        window.location.href = '/login';
+                    }
+                }
+            }
         } else if (error.response?.status === 403) {
             toast.error('Access denied. Insufficient permissions.');
         } else if (error.response?.status >= 500) {

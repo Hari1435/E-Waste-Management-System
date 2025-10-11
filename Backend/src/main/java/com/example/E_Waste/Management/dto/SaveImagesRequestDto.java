@@ -15,4 +15,13 @@ public class SaveImagesRequestDto {
     @NotEmpty(message = "Images list cannot be empty")
     @Valid
     private List<RequestImageDto> images;
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public List<RequestImageDto> getImages() {
+        return images;
+    }
+    
+    public void setImages(List<RequestImageDto> images) {
+        this.images = images;
+    }
 }

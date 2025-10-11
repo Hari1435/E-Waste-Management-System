@@ -121,4 +121,77 @@ public class UserController {
             return ResponseEntity.badRequest().body(error);
         }
     }
+    
+    // Admin endpoints for user management
+    @GetMapping("/admin/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getAllUsers() {
+        try {
+            var users = userService.getAllUsers();
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("totalUsers", users.size());
+            response.put("users", users.stream().map(user -> {
+                Map<String, Object> userInfo = new HashMap<>();
+                userInfo.put("id", user.getId());
+                userInfo.put("name", user.getName());
+                userInfo.put("email", user.getEmail());
+                userInfo.put("role", user.getRole().name());
+                userInfo.put("active", user.getActive());
+                userInfo.put("emailVerified", user.getEmailVerified());
+                userInfo.put("phoneVerified", user.getPhoneVerified());
+                userInfo.put("createdAt", user.getCreatedAt());
+                userInfo.put("updatedAt", user.getUpdatedAt());
+                return userInfo;
+            }).toList());
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("success", false);
+            error.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+    
+    @PutMapping("/admin/{userId}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> updateUserStatus(@PathVariable Long userId, @RequestBody Map<String, Boolean> request) {
+        try {
+            Boolean isActive = request.get("isActive");
+            userService.updateUserStatus(userId, isActive);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "User status updated successfully!");
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("success", false);
+            error.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+    
+    @PostMapping("/admin/cleanup-duplicate-admins")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> cleanupDuplicateAdmins() {
+        try {
+            int removedCount = userService.cleanupDuplicateAdmins();
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Duplicate admin accounts cleaned up successfully!");
+            response.put("removedCount", removedCount);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("success", false);
+            error.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
 }

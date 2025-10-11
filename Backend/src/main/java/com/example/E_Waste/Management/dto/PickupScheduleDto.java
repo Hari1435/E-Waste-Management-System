@@ -19,4 +19,45 @@ public class PickupScheduleDto {
     private String pickupPersonEmail;
     
     private String adminNotes;
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public Long getRequestId() {
+        return requestId;
+    }
+    
+    public void setRequestId(Long requestId) {
+        this.requestId = requestId;
+    }
+    
+    public LocalDateTime getScheduledDate() {
+        return scheduledDate;
+    }
+    
+    public void setScheduledDate(LocalDateTime scheduledDate) {
+        this.scheduledDate = scheduledDate;
+    }
+    
+    public String getPickupPersonnel() {
+        return pickupPersonnel;
+    }
+    
+    public void setPickupPersonnel(String pickupPersonnel) {
+        this.pickupPersonnel = pickupPersonnel;
+    }
+    
+    public String getPickupPersonEmail() {
+        return pickupPersonEmail;
+    }
+    
+    public void setPickupPersonEmail(String pickupPersonEmail) {
+        this.pickupPersonEmail = pickupPersonEmail;
+    }
+    
+    public String getAdminNotes() {
+        return adminNotes;
+    }
+    
+    public void setAdminNotes(String adminNotes) {
+        this.adminNotes = adminNotes;
+    }
 }

@@ -146,4 +146,165 @@ public class PickupPerson implements UserDetails {
         ON_BREAK,
         OFF_DUTY
     }
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getFullName() {
+        return fullName;
+    }
+    
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+    
+    public String getEmail() {
+        return email;
+    }
+    
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    
+    public String getPassword() {
+        return password;
+    }
+    
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+    
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+    
+    public String getEmployeeId() {
+        return employeeId;
+    }
+    
+    public void setEmployeeId(String employeeId) {
+        this.employeeId = employeeId;
+    }
+    
+    public String getVehicleNumber() {
+        return vehicleNumber;
+    }
+    
+    public void setVehicleNumber(String vehicleNumber) {
+        this.vehicleNumber = vehicleNumber;
+    }
+    
+    public String getLicenseNumber() {
+        return licenseNumber;
+    }
+    
+    public void setLicenseNumber(String licenseNumber) {
+        this.licenseNumber = licenseNumber;
+    }
+    
+    public PickupPersonStatus getStatus() {
+        return status;
+    }
+    
+    public void setStatus(PickupPersonStatus status) {
+        this.status = status;
+    }
+    
+    public AvailabilityStatus getAvailabilityStatus() {
+        return availabilityStatus;
+    }
+    
+    public void setAvailabilityStatus(AvailabilityStatus availabilityStatus) {
+        this.availabilityStatus = availabilityStatus;
+    }
+    
+    public Integer getCurrentAssignments() {
+        return currentAssignments;
+    }
+    
+    public void setCurrentAssignments(Integer currentAssignments) {
+        this.currentAssignments = currentAssignments;
+    }
+    
+    public Integer getMaxAssignments() {
+        return maxAssignments;
+    }
+    
+    public void setMaxAssignments(Integer maxAssignments) {
+        this.maxAssignments = maxAssignments;
+    }
+    
+    public String getWorkingArea() {
+        return workingArea;
+    }
+    
+    public void setWorkingArea(String workingArea) {
+        this.workingArea = workingArea;
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    public String getEmergencyContact() {
+        return emergencyContact;
+    }
+    
+    public void setEmergencyContact(String emergencyContact) {
+        this.emergencyContact = emergencyContact;
+    }
+    
+    public String getEmergencyPhone() {
+        return emergencyPhone;
+    }
+    
+    public void setEmergencyPhone(String emergencyPhone) {
+        this.emergencyPhone = emergencyPhone;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+    
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+    
+    public LocalDateTime getLastLogin() {
+        return lastLogin;
+    }
+    
+    public void setLastLogin(LocalDateTime lastLogin) {
+        this.lastLogin = lastLogin;
+    }
+    
+    public Long getCreatedByAdminId() {
+        return createdByAdminId;
+    }
+    
+    public void setCreatedByAdminId(Long createdByAdminId) {
+        this.createdByAdminId = createdByAdminId;
+    }
 }

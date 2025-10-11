@@ -30,4 +30,61 @@ public class PickupPersonProfileUpdateDto {
     
     @Pattern(regexp = "^[+]?[0-9]{10,15}$|^$", message = "Emergency phone must be 10-15 digits")
     private String emergencyPhone;
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public String getFullName() {
+        return fullName;
+    }
+    
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+    
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+    
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+    
+    public String getVehicleNumber() {
+        return vehicleNumber;
+    }
+    
+    public void setVehicleNumber(String vehicleNumber) {
+        this.vehicleNumber = vehicleNumber;
+    }
+    
+    public String getLicenseNumber() {
+        return licenseNumber;
+    }
+    
+    public void setLicenseNumber(String licenseNumber) {
+        this.licenseNumber = licenseNumber;
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    public String getEmergencyContact() {
+        return emergencyContact;
+    }
+    
+    public void setEmergencyContact(String emergencyContact) {
+        this.emergencyContact = emergencyContact;
+    }
+    
+    public String getEmergencyPhone() {
+        return emergencyPhone;
+    }
+    
+    public void setEmergencyPhone(String emergencyPhone) {
+        this.emergencyPhone = emergencyPhone;
+    }
 }

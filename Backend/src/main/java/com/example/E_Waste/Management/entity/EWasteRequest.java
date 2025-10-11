@@ -84,6 +84,12 @@ public class EWasteRequest {
     @Column(name = "pickup_person_email")
     private String pickupPersonEmail;
     
+    @Column(name = "pickup_person_name")
+    private String pickupPersonName;
+    
+    @Column(name = "pickup_person_phone")
+    private String pickupPersonPhone;
+    
     @Column(name = "admin_notes", columnDefinition = "TEXT")
     private String adminNotes;
     
@@ -156,5 +162,198 @@ public class EWasteRequest {
             }
             throw new IllegalArgumentException("Unknown time slot: " + value);
         }
+    }
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public User getUser() {
+        return user;
+    }
+    
+    public void setUser(User user) {
+        this.user = user;
+    }
+    
+    public String getDeviceType() {
+        return deviceType;
+    }
+    
+    public void setDeviceType(String deviceType) {
+        this.deviceType = deviceType;
+    }
+    
+    public String getBrand() {
+        return brand;
+    }
+    
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
+    
+    public String getModel() {
+        return model;
+    }
+    
+    public void setModel(String model) {
+        this.model = model;
+    }
+    
+    public String getCondition() {
+        return condition;
+    }
+    
+    public void setCondition(String condition) {
+        this.condition = condition;
+    }
+    
+    public Integer getQuantity() {
+        return quantity;
+    }
+    
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+    
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+    
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public Boolean getHasData() {
+        return hasData;
+    }
+    
+    public void setHasData(Boolean hasData) {
+        this.hasData = hasData;
+    }
+    
+    public Boolean getDataWipeRequired() {
+        return dataWipeRequired;
+    }
+    
+    public void setDataWipeRequired(Boolean dataWipeRequired) {
+        this.dataWipeRequired = dataWipeRequired;
+    }
+    
+    public LocalDate getPreferredDate() {
+        return preferredDate;
+    }
+    
+    public void setPreferredDate(LocalDate preferredDate) {
+        this.preferredDate = preferredDate;
+    }
+    
+    public String getTimeSlot() {
+        return timeSlot;
+    }
+    
+    public void setTimeSlot(String timeSlot) {
+        this.timeSlot = timeSlot;
+    }
+    
+    public RequestStatus getStatus() {
+        return status;
+    }
+    
+    public void setStatus(RequestStatus status) {
+        this.status = status;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+    
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+    
+    public List<RequestImage> getImages() {
+        return images;
+    }
+    
+    public void setImages(List<RequestImage> images) {
+        this.images = images;
+    }
+    
+    public String getPickupPersonEmail() {
+        return pickupPersonEmail;
+    }
+    
+    public void setPickupPersonEmail(String pickupPersonEmail) {
+        this.pickupPersonEmail = pickupPersonEmail;
+    }
+    
+    public String getPickupPersonName() {
+        return pickupPersonName;
+    }
+    
+    public void setPickupPersonName(String pickupPersonName) {
+        this.pickupPersonName = pickupPersonName;
+    }
+    
+    public String getPickupPersonPhone() {
+        return pickupPersonPhone;
+    }
+    
+    public void setPickupPersonPhone(String pickupPersonPhone) {
+        this.pickupPersonPhone = pickupPersonPhone;
+    }
+    
+    public LocalDateTime getScheduledDate() {
+        return scheduledDate;
+    }
+    
+    public void setScheduledDate(LocalDateTime scheduledDate) {
+        this.scheduledDate = scheduledDate;
+    }
+    
+    public String getPickupPersonnel() {
+        return pickupPersonnel;
+    }
+    
+    public void setPickupPersonnel(String pickupPersonnel) {
+        this.pickupPersonnel = pickupPersonnel;
+    }
+    
+    public String getAdminNotes() {
+        return adminNotes;
+    }
+    
+    public void setAdminNotes(String adminNotes) {
+        this.adminNotes = adminNotes;
+    }
+    
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+    
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
     }
 }

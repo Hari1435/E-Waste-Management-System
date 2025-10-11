@@ -1,19 +1,11 @@
-import axios from 'axios';
+import api from './api';
 
-const API_URL = 'http://localhost:8080/api/admin';
-
-// Create axios instance with auth header
-const createAuthHeader = () => {
-  const token = localStorage.getItem('token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+const API_URL = '/ewaste-requests';
 
 const adminService = {
   // Dashboard
   getDashboard: async () => {
-    const response = await axios.get(`${API_URL}/dashboard`, {
-      headers: createAuthHeader()
-    });
+    const response = await api.get(`${API_URL}/admin/stats`);
     return response.data;
   },
 
@@ -26,73 +18,48 @@ const adminService = {
       }
     });
     
-    const response = await axios.get(`${API_URL}/requests?${params.toString()}`, {
-      headers: createAuthHeader()
-    });
+    const response = await api.get(`${API_URL}/admin/all?${params.toString()}`);
     return response.data;
   },
 
   getRequestById: async (requestId) => {
-    const response = await axios.get(`${API_URL}/requests/${requestId}`, {
-      headers: createAuthHeader()
-    });
+    const response = await api.get(`${API_URL}/${requestId}`);
     return response.data;
   },
 
   getRequestsByStatus: async (status) => {
-    const response = await axios.get(`${API_URL}/requests/status/${status}`, {
-      headers: createAuthHeader()
+    const response = await api.get(`${API_URL}/admin/status/${status}`);
+    return response.data;
+  },
+
+  // Request Actions - using the available admin endpoint
+  updateRequestStatus: async (requestId, status, adminNotes = '') => {
+    const response = await api.put(`${API_URL}/admin/${requestId}`, {
+      status,
+      adminNotes
     });
     return response.data;
   },
 
-  // Request Actions
+  // Convenience methods that use updateRequestStatus
   approveRequest: async (requestId, adminNotes = '') => {
-    const response = await axios.post(`${API_URL}/requests/approve/${requestId}`, 
-      { adminNotes }, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
+    return adminService.updateRequestStatus(requestId, 'APPROVED', adminNotes);
   },
 
   rejectRequest: async (requestId, rejectionReason, adminNotes = '') => {
-    const response = await axios.post(`${API_URL}/requests/reject/${requestId}`, 
-      { rejectionReason, adminNotes }, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
+    return adminService.updateRequestStatus(requestId, 'REJECTED', `${rejectionReason}. ${adminNotes}`);
   },
 
-  schedulePickup: async (scheduleData) => {
-    const response = await axios.post(`${API_URL}/requests/schedule`, 
-      scheduleData, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
+  schedulePickup: async (requestId, adminNotes = '') => {
+    return adminService.updateRequestStatus(requestId, 'SCHEDULED', adminNotes);
   },
 
   startPickup: async (requestId, adminNotes = '') => {
-    const response = await axios.post(`${API_URL}/requests/start-pickup/${requestId}`, 
-      { adminNotes }, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
+    return adminService.updateRequestStatus(requestId, 'IN_PROGRESS', adminNotes);
   },
 
   completePickup: async (requestId, adminNotes = '') => {
-    const response = await axios.post(`${API_URL}/requests/complete/${requestId}`, 
-      { adminNotes }, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
-  },
-
-  updateRequestStatus: async (updateData) => {
-    const response = await axios.put(`${API_URL}/requests/update-status`, 
-      updateData, 
-      { headers: createAuthHeader() }
-    );
-    return response.data;
+    return adminService.updateRequestStatus(requestId, 'COMPLETED', adminNotes);
   }
 };
 

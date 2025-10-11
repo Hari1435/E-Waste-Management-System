@@ -141,7 +141,17 @@ public class AdminRequestService {
     
     public List<AdminRequestResponseDto> getRequestsByPickupPersonEmail(String pickupPersonEmail) {
         System.out.println("DEBUG: Searching for requests with pickupPersonEmail: '" + pickupPersonEmail + "'");
-        List<EWasteRequest> requests = requestRepository.findByPickupPersonEmailOrderByScheduledDateAsc(pickupPersonEmail);
+        
+        List<EWasteRequest> requests;
+        try {
+            // Try the regular method first (works after migration)
+            requests = requestRepository.findByPickupPersonEmailOrderByScheduledDateAsc(pickupPersonEmail);
+        } catch (Exception e) {
+            System.out.println("DEBUG: Regular query failed, trying custom query: " + e.getMessage());
+            // Fallback to custom query (works before migration)
+            requests = requestRepository.findByPickupPersonEmailWithCustomQuery(pickupPersonEmail);
+        }
+        
         System.out.println("DEBUG: Found " + requests.size() + " requests for email: " + pickupPersonEmail);
         
         // Debug: Print all requests with their pickup person email

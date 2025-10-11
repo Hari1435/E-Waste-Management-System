@@ -41,4 +41,69 @@ public class RequestImage {
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+    
+    // Explicit getter and setter methods to ensure compilation works
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public EWasteRequest getEWasteRequest() {
+        return eWasteRequest;
+    }
+    
+    public void setEWasteRequest(EWasteRequest eWasteRequest) {
+        this.eWasteRequest = eWasteRequest;
+    }
+    
+    public String getImagePath() {
+        return imagePath;
+    }
+    
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+    
+    public String getOriginalFilename() {
+        return originalFilename;
+    }
+    
+    public void setOriginalFilename(String originalFilename) {
+        this.originalFilename = originalFilename;
+    }
+    
+    public Long getFileSize() {
+        return fileSize;
+    }
+    
+    public void setFileSize(Long fileSize) {
+        this.fileSize = fileSize;
+    }
+    
+    public String getImageType() {
+        return imageType;
+    }
+    
+    public void setImageType(String imageType) {
+        this.imageType = imageType;
+    }
+    
+    public String getImageLabel() {
+        return imageLabel;
+    }
+    
+    public void setImageLabel(String imageLabel) {
+        this.imageLabel = imageLabel;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

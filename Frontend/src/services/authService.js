@@ -5,11 +5,19 @@ class AuthService {
     try {
       const response = await api.post('/auth/signin', { email, password });
       
+      // Debug: Log the actual response
+      console.log('Login response:', response.data);
+      console.log('Has success:', response.data.success);
+      console.log('Has token:', !!response.data.token);
+      console.log('Token value:', response.data.token);
+      
       if (response.data.success && response.data.token) {
         localStorage.setItem('token', response.data.token);
         localStorage.setItem('user', JSON.stringify(response.data.user));
+        console.log('Token stored in localStorage:', localStorage.getItem('token'));
         return response.data;
       } else {
+        console.error('Login failed - missing success or token:', response.data);
         throw new Error(response.data.message || 'Login failed');
       }
     } catch (error) {

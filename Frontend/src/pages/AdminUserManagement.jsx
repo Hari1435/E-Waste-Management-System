@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, UserPlus, Edit, Trash2, Eye, EyeOff, Shield, ShieldOff, Users, Ban, CheckCircle } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import userService from '../services/userService';
 import toast from 'react-hot-toast';
 
 const AdminUserManagement = () => {
@@ -16,30 +17,39 @@ const AdminUserManagement = () => {
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8080/api/admin/users', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const responseText = await response.text();
-        console.log('Raw response:', responseText);
+      setLoading(true);
+      const result = await userService.getAllUsers();
+      
+      if (result.success) {
+        const data = result.data;
+        console.log('Users data received:', data);
         
-        try {
-          const data = JSON.parse(responseText);
-          setUsers(data);
-        } catch (parseError) {
-          console.error('JSON Parse Error:', parseError);
-          console.error('Response text:', responseText);
-          toast.error('Invalid response format from server');
+        // Extract users from the response structure
+        if (data.success && data.users) {
+          // Map the response to match the expected format and filter out admin users
+          const mappedUsers = data.users
+            .filter(user => user.role !== 'ADMIN') // Exclude admin users from display
+            .map(user => ({
+              id: user.id,
+              firstName: user.name ? user.name.split(' ')[0] : '',
+              lastName: user.name ? user.name.split(' ').slice(1).join(' ') : '',
+              email: user.email,
+              role: user.role,
+              active: user.active !== undefined ? user.active : true,
+              lastLogin: null, // This field is not available in the current response
+              emailVerified: user.emailVerified,
+              createdAt: user.createdAt
+            }));
+          setUsers(mappedUsers);
+        } else {
+          // Filter out admin users from any other response format
+          const allUsers = data.users || data || [];
+          const filteredUsers = allUsers.filter(user => user.role !== 'ADMIN');
+          setUsers(filteredUsers);
         }
       } else {
-        const errorText = await response.text();
-        console.error('Server error:', errorText);
-        toast.error('Failed to fetch users');
+        console.error('Failed to fetch users:', result.message);
+        toast.error(result.message);
       }
     } catch (error) {
       console.error('Error loading users:', error);
@@ -60,21 +70,14 @@ const AdminUserManagement = () => {
 
   const handleToggleUserStatus = async (userId, currentStatus) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8080/api/admin/users/${userId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ isActive: !currentStatus }),
-      });
-
-      if (response.ok) {
+      const result = await userService.updateUserStatus(userId, !currentStatus);
+      
+      if (result.success) {
         toast.success(currentStatus ? 'User blocked successfully' : 'User unblocked successfully');
         fetchUsers(); // Refresh the list
       } else {
-        toast.error('Failed to update user status');
+        console.error('Failed to update user status:', result.message);
+        toast.error(result.message);
       }
     } catch (error) {
       console.error('Error updating user status:', error);
@@ -132,9 +135,9 @@ const AdminUserManagement = () => {
                   onChange={(e) => setFilterRole(e.target.value)}
                   className="w-full sm:w-auto px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 >
-                  <option value="ALL">All Roles</option>
-                  <option value="USER">Users</option>
-                  <option value="ADMIN">Admins</option>
+                  <option value="ALL">All Users</option>
+                  <option value="USER">Regular Users</option>
+                  <option value="PICKUP_PERSON">Pickup Persons</option>
                 </select>
                 
                 <div className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-800 rounded-lg">

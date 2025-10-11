@@ -76,6 +76,53 @@ class UserService {
       };
     }
   }
+
+  // Admin methods
+  async getAllUsers() {
+    try {
+      const response = await api.get('/user/admin/all');
+      return {
+        success: true,
+        data: response.data
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Failed to fetch users'
+      };
+    }
+  }
+
+  async updateUserStatus(userId, isActive) {
+    try {
+      const response = await api.put(`/user/admin/${userId}/status`, { isActive });
+      return {
+        success: true,
+        message: response.data.message
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Failed to update user status'
+      };
+    }
+  }
+
+  async cleanupDuplicateAdmins() {
+    try {
+      const response = await api.post('/user/admin/cleanup-duplicate-admins');
+      return {
+        success: true,
+        message: response.data.message,
+        removedCount: response.data.removedCount
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Failed to cleanup duplicate admins'
+      };
+    }
+  }
 }
 
 export default new UserService();

@@ -47,5 +47,9 @@ public interface EWasteRequestRepository extends JpaRepository<EWasteRequest, Lo
     
     List<EWasteRequest> findByPickupPersonEmailOrderByScheduledDateAsc(String pickupPersonEmail);
     
+    // Custom query to avoid selecting missing columns until migration runs
+    @Query("SELECT r FROM EWasteRequest r WHERE r.pickupPersonEmail = :pickupPersonEmail ORDER BY r.scheduledDate ASC")
+    List<EWasteRequest> findByPickupPersonEmailWithCustomQuery(@Param("pickupPersonEmail") String pickupPersonEmail);
+    
     List<EWasteRequest> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

@@ -16,20 +16,33 @@ const AdminDashboard = () => {
     fetchAdminData();
   }, [selectedStatus]);
 
-  const fetchAdminData = async () => {
+  const fetchAdminData = async (retryCount = 0) => {
     try {
       setLoading(true);
       
-      // Fetch admin dashboard data and requests
-      const [dashboardData, requestsData] = await Promise.all([
-        adminService.getDashboard(),
-        adminService.getAllRequests({ 
-          status: selectedStatus || undefined,
-          page: 0,
-          size: 10
-        })
-      ]);
-
+      // Ensure we have authentication data
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+      
+      if (!token || !user) {
+        console.log('No authentication data found, cannot fetch admin data');
+        return;
+      }
+      
+      // Add a delay to ensure authentication is fully set up, longer on first try
+      const delay = retryCount === 0 ? 300 : 100;
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      console.log(`🔄 Fetching admin data (attempt ${retryCount + 1})`);
+      
+      // Fetch admin dashboard data first
+      const dashboardResponse = await adminService.getDashboard();
+      
+      console.log('✅ Dashboard data fetched successfully:', dashboardResponse);
+      
+      // Extract data from response
+      const dashboardData = dashboardResponse.success ? dashboardResponse.data : dashboardResponse;
+      
       // Set admin stats from dashboard data
       setAdminStats([
         {
@@ -58,15 +71,43 @@ const AdminDashboard = () => {
         }
       ]);
 
-      // Set requests data
-      if (requestsData.content) {
-        setRequests(requestsData.content);
+      // Then fetch requests data
+      const requestsResponse = await adminService.getAllRequests({ 
+        status: selectedStatus || undefined,
+        page: 0,
+        size: 10
+      });
+
+      console.log('✅ Requests data fetched successfully:', requestsResponse);
+
+      // Set requests data - handle both response formats
+      if (requestsResponse.success) {
+        setRequests(requestsResponse.data || []);
+      } else if (requestsResponse.content) {
+        setRequests(requestsResponse.content);
       } else {
-        setRequests(requestsData || []);
+        setRequests(requestsResponse || []);
       }
     } catch (error) {
       console.error('Error fetching admin data:', error);
-      toast.error('Failed to load admin data');
+      
+      // Check if it's an authentication error and we haven't retried too many times
+      if (error.response?.status === 401 && retryCount < 2) {
+        console.log(`🔄 Authentication error, retrying... (attempt ${retryCount + 1})`);
+        
+        // Wait a bit longer and retry
+        setTimeout(() => {
+          fetchAdminData(retryCount + 1);
+        }, 1000 * (retryCount + 1)); // Exponential backoff
+        
+        return; // Don't set loading to false yet
+      } else if (error.response?.status === 401) {
+        console.log('❌ Authentication failed after retries, user needs to re-login');
+        // The API interceptor will handle the redirect
+      } else {
+        console.error('❌ Non-auth error:', error);
+        toast.error('Failed to load admin data');
+      }
     } finally {
       setLoading(false);
     }

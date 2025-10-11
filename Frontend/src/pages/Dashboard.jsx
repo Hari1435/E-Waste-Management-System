@@ -38,6 +38,9 @@ const Dashboard = () => {
     try {
       setLoading(true);
       
+      // Add a small delay to ensure authentication is fully set up
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Fetch user summary data which includes stats and recent requests
       const summaryResult = await eWasteRequestService.getUserSummary();
 
@@ -78,11 +81,9 @@ const Dashboard = () => {
         setRequests(data.recentRequests || []);
       } else {
         // Fallback to individual API calls if summary fails
-        const [statsResult, requestsResult] = await Promise.all([
-          eWasteRequestService.getUserStats(),
-          eWasteRequestService.getUserRequests(0, 5)
-        ]);
-
+        // Make calls sequential to avoid race conditions
+        const statsResult = await eWasteRequestService.getUserStats();
+        
         if (statsResult.success) {
           const data = statsResult.data;
           setStats([
@@ -113,6 +114,7 @@ const Dashboard = () => {
           ]);
         }
 
+        const requestsResult = await eWasteRequestService.getUserRequests(0, 5);
         if (requestsResult.success) {
           setRequests(requestsResult.data || []);
         }
