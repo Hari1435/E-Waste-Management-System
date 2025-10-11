@@ -1,0 +1,233 @@
+package com.example.E_Waste.Management.service;
+
+import com.example.E_Waste.Management.entity.*;
+import com.example.E_Waste.Management.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ChatbotContextService {
+    
+    private final UserRepository userRepository;
+    private final EWasteRequestRepository requestRepository;
+    private final PickupPersonRepository pickupPersonRepository;
+    private final FAQRepository faqRepository;
+    
+    public String generateDatabaseContext(Long userId, String userContext) {
+        StringBuilder context = new StringBuilder();
+        
+        // Add general platform information
+        context.append("=== E-WASTE MANAGEMENT PORTAL INFORMATION ===\n");
+        context.append("Platform: E-Waste Management Portal - Responsible electronic waste disposal service\n");
+        context.append("Services: Electronic device pickup, recycling, and proper disposal\n");
+        context.append("Current Date/Time: ").append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append("\n\n");
+        
+        // Add user-specific context
+        if (userId != null) {
+            addUserSpecificContext(context, userId, userContext);
+        }
+        
+        // Add general statistics
+        addGeneralStatistics(context);
+        
+        // Add FAQ information
+        addFAQContext(context);
+        
+        // Add device and service information
+        addServiceInformation(context);
+        
+        return context.toString();
+    }
+    
+    private void addUserSpecificContext(StringBuilder context, Long userId, String userContext) {
+        try {
+            User user = userRepository.findById(userId).orElse(null);
+            if (user == null) return;
+            
+            context.append("=== USER INFORMATION ===\n");
+            context.append("User Name: ").append(user.getName()).append("\n");
+            context.append("User Email: ").append(user.getEmail()).append("\n");
+            context.append("User Role: ").append(user.getRole().name()).append("\n");
+            context.append("Account Status: ").append(user.getEmailVerified() ? "Verified" : "Pending Verification").append("\n");
+            
+            if ("user".equals(userContext.toLowerCase())) {
+                addUserRequestContext(context, userId);
+            } else if ("pickup_person".equals(userContext.toLowerCase())) {
+                addPickupPersonContext(context, userId);
+            } else if ("admin".equals(userContext.toLowerCase())) {
+                addAdminContext(context);
+            }
+            
+        } catch (Exception e) {
+            context.append("User context unavailable\n");
+        }
+        context.append("\n");
+    }
+    
+    private void addUserRequestContext(StringBuilder context, Long userId) {
+        try {
+            List<EWasteRequest> userRequests = requestRepository.findByUserIdOrderByCreatedAtDesc(userId);
+            
+            context.append("User's E-Waste Requests:\n");
+            if (userRequests.isEmpty()) {
+                context.append("- No requests submitted yet\n");
+            } else {
+                context.append("Total Requests: ").append(userRequests.size()).append("\n");
+                
+                // Add latest request details
+                EWasteRequest latest = userRequests.get(0);
+                context.append("Latest Request (#").append(latest.getId()).append("):\n");
+                context.append("  - Device: ").append(latest.getBrand()).append(" ").append(latest.getModel()).append("\n");
+                context.append("  - Type: ").append(latest.getDeviceType()).append("\n");
+                context.append("  - Status: ").append(latest.getStatus().name()).append("\n");
+                context.append("  - Submitted: ").append(latest.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))).append("\n");
+                
+                if (latest.getScheduledDate() != null) {
+                    context.append("  - Scheduled: ").append(latest.getScheduledDate()).append(" ").append(latest.getTimeSlot()).append("\n");
+                }
+                
+                // Add status counts
+                Map<EWasteRequest.RequestStatus, Long> statusCounts = userRequests.stream()
+                    .collect(Collectors.groupingBy(EWasteRequest::getStatus, Collectors.counting()));
+                
+                context.append("Request Status Summary:\n");
+                statusCounts.forEach((status, count) -> 
+                    context.append("  - ").append(status.name()).append(": ").append(count).append("\n"));
+            }
+        } catch (Exception e) {
+            context.append("Request information unavailable\n");
+        }
+    }
+    
+    private void addPickupPersonContext(StringBuilder context, Long userId) {
+        try {
+            // Get pickup person details
+            User user = userRepository.findById(userId).orElse(null);
+            if (user != null) {
+                context.append("Pickup Person Details:\n");
+                context.append("- Employee Role: Pickup Personnel\n");
+                context.append("- Contact: ").append(user.getPhone()).append("\n");
+                
+                // Get assigned requests using pickup person's email
+                List<EWasteRequest> assignedRequests = requestRepository.findByPickupPersonEmailOrderByScheduledDateAsc(user.getEmail());
+                context.append("Assigned Requests: ").append(assignedRequests.size()).append("\n");
+                
+                if (!assignedRequests.isEmpty()) {
+                    context.append("Today's Schedule:\n");
+                    assignedRequests.stream()
+                        .filter(req -> req.getScheduledDate() != null && 
+                                      req.getScheduledDate().equals(LocalDateTime.now().toLocalDate()))
+                        .forEach(req -> context.append("  - Request #").append(req.getId())
+                                              .append(" at ").append(req.getTimeSlot())
+                                              .append(" (").append(req.getStatus().name()).append(")\n"));
+                }
+            }
+        } catch (Exception e) {
+            context.append("Pickup person information unavailable\n");
+        }
+    }
+    
+    private void addAdminContext(StringBuilder context) {
+        try {
+            context.append("System Administration Context:\n");
+            
+            // Request statistics
+            long totalRequests = requestRepository.count();
+            long pendingRequests = requestRepository.countByStatus(EWasteRequest.RequestStatus.PENDING);
+            long completedRequests = requestRepository.countByStatus(EWasteRequest.RequestStatus.COMPLETED);
+            
+            context.append("Request Statistics:\n");
+            context.append("  - Total Requests: ").append(totalRequests).append("\n");
+            context.append("  - Pending Approval: ").append(pendingRequests).append("\n");
+            context.append("  - Completed: ").append(completedRequests).append("\n");
+            
+            // User statistics
+            long totalUsers = userRepository.count();
+            long totalPickupPersons = pickupPersonRepository.count();
+            
+            context.append("User Statistics:\n");
+            context.append("  - Total Users: ").append(totalUsers).append("\n");
+            context.append("  - Pickup Personnel: ").append(totalPickupPersons).append("\n");
+            
+        } catch (Exception e) {
+            context.append("Admin statistics unavailable\n");
+        }
+    }
+    
+    private void addGeneralStatistics(StringBuilder context) {
+        try {
+            context.append("=== PLATFORM STATISTICS ===\n");
+            
+            long totalRequests = requestRepository.count();
+            long totalUsers = userRepository.count();
+            
+            context.append("Total Platform Requests: ").append(totalRequests).append("\n");
+            context.append("Total Registered Users: ").append(totalUsers).append("\n");
+            
+            // Recent activity
+            List<EWasteRequest> recentRequests = requestRepository.findTop5ByOrderByCreatedAtDesc();
+            context.append("Recent Activity: ").append(recentRequests.size()).append(" recent requests\n");
+            
+        } catch (Exception e) {
+            context.append("Platform statistics unavailable\n");
+        }
+        context.append("\n");
+    }
+    
+    private void addFAQContext(StringBuilder context) {
+        try {
+            context.append("=== FREQUENTLY ASKED QUESTIONS ===\n");
+            
+            List<FAQ> faqs = faqRepository.findAll();
+            if (!faqs.isEmpty()) {
+                context.append("Available FAQ Topics:\n");
+                faqs.forEach(faq -> 
+                    context.append("Q: ").append(faq.getQuestion()).append("\n")
+                           .append("A: ").append(faq.getAnswer()).append("\n\n"));
+            }
+            
+        } catch (Exception e) {
+            context.append("FAQ information unavailable\n");
+        }
+    }
+    
+    private void addServiceInformation(StringBuilder context) {
+        context.append("=== SERVICE INFORMATION ===\n");
+        context.append("Accepted Device Types:\n");
+        context.append("- Smartphones and Mobile Devices\n");
+        context.append("- Laptops and Computers\n");
+        context.append("- Tablets and E-readers\n");
+        context.append("- Gaming Consoles\n");
+        context.append("- Audio/Video Equipment\n");
+        context.append("- Home Appliances (small)\n");
+        context.append("- Wearable Technology\n");
+        context.append("- Other Electronic Devices\n\n");
+        
+        context.append("Device Conditions Accepted:\n");
+        context.append("- Working: Fully functional devices\n");
+        context.append("- Partially Working: Some functionality issues\n");
+        context.append("- Not Working: Completely non-functional\n");
+        context.append("- Damaged: Physical damage but recognizable\n\n");
+        
+        context.append("Pickup Process:\n");
+        context.append("1. Submit pickup request with device details\n");
+        context.append("2. Admin reviews and approves request\n");
+        context.append("3. Request gets scheduled for pickup\n");
+        context.append("4. Pickup person is assigned\n");
+        context.append("5. Pickup person collects device\n");
+        context.append("6. Device is processed for recycling\n");
+        context.append("7. Request marked as completed\n\n");
+        
+        context.append("Available Time Slots:\n");
+        context.append("- Morning: 9:00 AM - 12:00 PM\n");
+        context.append("- Afternoon: 1:00 PM - 5:00 PM\n");
+        context.append("- Evening: 6:00 PM - 8:00 PM\n\n");
+    }
+}

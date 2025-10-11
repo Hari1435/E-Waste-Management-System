@@ -16,7 +16,8 @@ import {
   CheckCircle,
   Clock,
   ArrowLeft,
-  Shield
+  Shield,
+  Sparkles
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import LocationAutocomplete from '../components/LocationAutocomplete';
@@ -151,49 +152,92 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen auth-bg flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <div className="p-4 bg-gradient-to-br from-primary-700 to-primary-900 rounded-xl shadow-xl ring-4 ring-primary-200 ring-opacity-50">
-            <Recycle className="h-8 w-8 text-white" />
-          </div>
-        </div>
-        <h2 className="mt-6 text-center text-3xl font-bold text-primary-900">
-          {currentStep === 1 && 'Create your account'}
-          {currentStep === 2 && 'Verify your email'}
-          {currentStep === 3 && 'Account created!'}
-        </h2>
-        <p className="mt-2 text-center text-sm text-neutral-600">
-          {currentStep === 1 && (
-            <>
-              Or{' '}
-              <Link
-                to="/login"
-                className="font-medium text-primary-700 hover:text-primary-800"
-              >
-                sign in to existing account
-              </Link>
-            </>
-          )}
-          {currentStep === 2 && 'Enter the 6-digit code sent to your email'}
-          {currentStep === 3 && 'Welcome to E-Waste Management Portal!'}
-        </p>
+    <div className="min-h-screen bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 flex flex-col justify-center py-6 px-4 sm:py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0">
+        {/* Gradient Orbs */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-gradient-to-r from-primary-400/20 to-secondary-400/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-gradient-to-r from-secondary-400/20 to-accent-400/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-accent-400/10 to-primary-400/10 rounded-full blur-2xl animate-pulse" style={{animationDelay: '2s'}}></div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="auth-card py-8 px-4 sm:rounded-xl sm:px-10">
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden">
+        {[...Array(15)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-2 h-2 bg-white/10 rounded-full animate-float"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          ></div>
+        ))}
+      </div>
+
+      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="flex justify-center">
+          <div className="relative p-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary-400/20 to-secondary-400/20 rounded-2xl"></div>
+            <Recycle className="relative h-8 w-8 text-white drop-shadow-lg animate-pulse" />
+          </div>
+        </div>
+        
+        <h2 className="mt-6 text-center text-3xl sm:text-4xl font-black text-white">
+          {currentStep === 1 && (
+            <span className="bg-gradient-to-r from-white via-green-100 to-white bg-clip-text text-transparent">
+              Join the Revolution! 🌱
+            </span>
+          )}
+          {currentStep === 2 && (
+            <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">
+              Verify Your Email 📧
+            </span>
+          )}
+          {currentStep === 3 && (
+            <span className="bg-gradient-to-r from-white via-green-100 to-white bg-clip-text text-transparent">
+              Welcome Aboard! 🎉
+            </span>
+          )}
+        </h2>
+        
+        <p className="mt-3 text-center text-lg text-white/80">
+          {currentStep === 1 && 'Create your eco-warrior account'}
+          {currentStep === 2 && 'Enter the 6-digit code sent to your email'}
+          {currentStep === 3 && 'Your journey to sustainability begins now!'}
+        </p>
+        
+        {currentStep === 1 && (
+          <div className="mt-4 flex justify-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white text-sm font-medium hover:bg-white/20 transition-all duration-300 shadow-lg"
+            >
+              <Shield className="h-4 w-4 mr-2" />
+              Already have an account?
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <div className="relative z-10 mt-8 mx-auto w-full max-w-md px-4 sm:px-0">
+        <div className="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl p-8">
+          {/* Glassmorphism overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl"></div>
           
           {/* Step 1: Registration Form */}
           {currentStep === 1 && (
-            <form className="space-y-6" onSubmit={handleSubmit(onSubmitForm)}>
+            <form className="relative space-y-6" onSubmit={handleSubmit(onSubmitForm)}>
               {/* Name Field */}
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-neutral-700">
+                <label htmlFor="name" className="block text-sm font-medium text-white/90 mb-2">
                   Full Name
                 </label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-neutral-400" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <User className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('name', {
@@ -204,23 +248,23 @@ const Register = () => {
                       }
                     })}
                     type="text"
-                    className="input-field pl-10"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Enter your full name"
                   />
                 </div>
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.name.message}</p>
                 )}
               </div>
 
               {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
+                <label htmlFor="email" className="block text-sm font-medium text-white/90 mb-2">
                   Email address
                 </label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-neutral-400" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Mail className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('email', {
@@ -235,23 +279,23 @@ const Register = () => {
                       }
                     })}
                     type="email"
-                    className="input-field pl-10"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Enter your email"
                   />
                 </div>
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.email.message}</p>
                 )}
               </div>
 
               {/* Phone Field */}
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-neutral-700">
+                <label htmlFor="phone" className="block text-sm font-medium text-white/90 mb-2">
                   Phone Number
                 </label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Phone className="h-5 w-5 text-neutral-400" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Phone className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('phone', {
@@ -262,23 +306,23 @@ const Register = () => {
                       }
                     })}
                     type="tel"
-                    className="input-field pl-10"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Enter your phone number"
                   />
                 </div>
                 {errors.phone && (
-                  <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.phone.message}</p>
                 )}
               </div>
 
               {/* Password Field */}
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-neutral-700">
+                <label htmlFor="password" className="block text-sm font-medium text-white/90 mb-2">
                   Password
                 </label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-neutral-400" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Lock className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('password', {
@@ -296,75 +340,75 @@ const Register = () => {
                       }
                     })}
                     type={showPassword ? 'text' : 'password'}
-                    className="input-field pl-10 pr-10"
+                    className="w-full pl-12 pr-12 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Create a strong password"
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center z-10"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
+                      <EyeOff className="h-5 w-5 text-green-400 drop-shadow-lg hover:text-green-300 transition-colors" />
                     ) : (
-                      <Eye className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
+                      <Eye className="h-5 w-5 text-green-400 drop-shadow-lg hover:text-green-300 transition-colors" />
                     )}
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.password.message}</p>
                 )}
                 
                 {/* Password Strength Indicator */}
                 {password && (
                   <div className="mt-3 space-y-2">
-                    <div className="text-xs font-medium text-neutral-700">Password Strength:</div>
+                    <div className="text-xs font-medium text-white/80">Password Strength:</div>
                     <div className="space-y-1">
                       <div className={`flex items-center gap-2 text-xs ${
-                        password.length >= 8 ? 'text-green-600' : 'text-red-500'
+                        password.length >= 8 ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          password.length >= 8 ? 'bg-green-500' : 'bg-red-400'
+                          password.length >= 8 ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         At least 8 characters
                       </div>
                       <div className={`flex items-center gap-2 text-xs ${
-                        /[A-Z]/.test(password) ? 'text-green-600' : 'text-red-500'
+                        /[A-Z]/.test(password) ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          /[A-Z]/.test(password) ? 'bg-green-500' : 'bg-red-400'
+                          /[A-Z]/.test(password) ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         One uppercase letter (A-Z)
                       </div>
                       <div className={`flex items-center gap-2 text-xs ${
-                        /[a-z]/.test(password) ? 'text-green-600' : 'text-red-500'
+                        /[a-z]/.test(password) ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          /[a-z]/.test(password) ? 'bg-green-500' : 'bg-red-400'
+                          /[a-z]/.test(password) ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         One lowercase letter (a-z)
                       </div>
                       <div className={`flex items-center gap-2 text-xs ${
-                        /\d/.test(password) ? 'text-green-600' : 'text-red-500'
+                        /\d/.test(password) ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          /\d/.test(password) ? 'bg-green-500' : 'bg-red-400'
+                          /\d/.test(password) ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         One number (0-9)
                       </div>
                       <div className={`flex items-center gap-2 text-xs ${
-                        /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'text-green-600' : 'text-red-500'
+                        /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'bg-green-500' : 'bg-red-400'
+                          /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         One special character (!@#$%^&*)
                       </div>
                       <div className={`flex items-center gap-2 text-xs ${
-                        !/\s/.test(password) ? 'text-green-600' : 'text-red-500'
+                        !/\s/.test(password) ? 'text-green-300' : 'text-red-300'
                       }`}>
                         <div className={`w-2 h-2 rounded-full ${
-                          !/\s/.test(password) ? 'bg-green-500' : 'bg-red-400'
+                          !/\s/.test(password) ? 'bg-green-400' : 'bg-red-400'
                         }`}></div>
                         No spaces allowed
                       </div>
@@ -402,8 +446,9 @@ const Register = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed h-12 flex items-center justify-center"
+                  className="group relative w-full bg-gradient-to-r from-white to-green-50 text-primary-800 hover:from-green-50 hover:to-white font-bold py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 flex justify-center items-center overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
                 >
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
                   {loading ? (
                     <div className="flex items-center justify-center">
                       <LoadingSpinner size="small" />
@@ -419,25 +464,25 @@ const Register = () => {
 
           {/* Step 2: OTP Verification */}
           {currentStep === 2 && (
-            <div className="space-y-6">
+            <div className="relative space-y-6">
               <div className="text-center">
-                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-primary-100">
-                  <Shield className="h-6 w-6 text-primary-600" />
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30">
+                  <Shield className="h-6 w-6 text-green-400 drop-shadow-lg" />
                 </div>
                 <div className="mt-3">
-                  <h3 className="text-lg font-medium text-gray-900">Check your email</h3>
-                  <p className="mt-2 text-sm text-gray-600">
-                    We sent a 6-digit verification code to <strong>{formData?.email}</strong>
+                  <h3 className="text-lg font-medium text-white">Check your email</h3>
+                  <p className="mt-2 text-sm text-white/80">
+                    We sent a 6-digit verification code to <strong className="text-green-300">{formData?.email}</strong>
                   </p>
                 </div>
               </div>
 
               <form onSubmit={handleOtpSubmit(onSubmitOtp)} className="space-y-6">
                 <div>
-                  <label htmlFor="otpCode" className="block text-sm font-medium text-neutral-700">
+                  <label htmlFor="otpCode" className="block text-sm font-medium text-white/90 mb-2">
                     Verification Code
                   </label>
-                  <div className="mt-1">
+                  <div className="relative">
                     <input
                       {...registerOtp('otpCode', {
                         required: 'OTP code is required',
@@ -448,21 +493,21 @@ const Register = () => {
                       })}
                       type="text"
                       maxLength={6}
-                      className="input-field text-center text-2xl tracking-widest"
+                      className="w-full py-4 px-4 bg-white border border-neutral-200 rounded-xl text-neutral-900 text-center text-2xl tracking-widest placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                       placeholder="000000"
                       autoComplete="one-time-code"
                     />
                   </div>
                   {otpErrors.otpCode && (
-                    <p className="mt-1 text-sm text-red-600">{otpErrors.otpCode.message}</p>
+                    <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{otpErrors.otpCode.message}</p>
                   )}
                 </div>
 
                 {/* Timer and Resend */}
                 <div className="text-center">
                   {otpTimer > 0 ? (
-                    <div className="flex items-center justify-center text-sm text-gray-600">
-                      <Clock className="h-4 w-4 mr-1" />
+                    <div className="flex items-center justify-center text-sm text-white/70">
+                      <Clock className="h-4 w-4 mr-1 text-green-400" />
                       Code expires in {formatTime(otpTimer)}
                     </div>
                   ) : (

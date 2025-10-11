@@ -20,6 +20,7 @@ import adminService from '../services/adminService';
 import PickupPersonSelector from '../components/PickupPersonSelector';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ImageModal from '../components/ImageModal';
+import MapView from '../components/MapView';
 
 const AdminRequestManagement = () => {
   const navigate = useNavigate();
@@ -30,6 +31,16 @@ const AdminRequestManagement = () => {
   const [showPickupSelector, setShowPickupSelector] = useState(false);
   const [requestToAssign, setRequestToAssign] = useState(null);
   const [modalImage, setModalImage] = useState(null);
+  
+  // Loading states for individual buttons
+  const [buttonLoading, setButtonLoading] = useState({});
+  
+  const setButtonLoadingState = (requestId, action, isLoading) => {
+    setButtonLoading(prev => ({
+      ...prev,
+      [`${requestId}-${action}`]: isLoading
+    }));
+  };
 
   // Debug modal state
   React.useEffect(() => {
@@ -108,6 +119,9 @@ const AdminRequestManagement = () => {
   };
 
   const handleStatusUpdate = async (requestId, newStatus, additionalData = {}) => {
+    const action = newStatus.toLowerCase();
+    setButtonLoadingState(requestId, action, true);
+    
     try {
       let response;
       
@@ -137,8 +151,10 @@ const AdminRequestManagement = () => {
       toast.success(`Request ${newStatus.toLowerCase()} successfully`);
       fetchRequests();
     } catch (error) {
-      console.error('Error updating request:', error);
+      console.error('Error updating request status:', error);
       toast.error('Failed to update request status');
+    } finally {
+      setButtonLoadingState(requestId, action, false);
     }
   };
 
@@ -410,15 +426,31 @@ const AdminRequestManagement = () => {
                             <>
                               <button
                                 onClick={() => handleStatusUpdate(request.id, 'APPROVED')}
-                                className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-green-600 hover:bg-green-700 rounded transition-colors"
+                                disabled={buttonLoading[`${request.id}-approved`]}
+                                className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed rounded transition-colors"
                               >
-                                Approve
+                                {buttonLoading[`${request.id}-approved`] ? (
+                                  <>
+                                    <LoadingSpinner size="small" />
+                                    <span className="ml-1">Approving...</span>
+                                  </>
+                                ) : (
+                                  'Approve'
+                                )}
                               </button>
                               <button
                                 onClick={() => handleStatusUpdate(request.id, 'REJECTED')}
-                                className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded transition-colors"
+                                disabled={buttonLoading[`${request.id}-rejected`]}
+                                className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed rounded transition-colors"
                               >
-                                Reject
+                                {buttonLoading[`${request.id}-rejected`] ? (
+                                  <>
+                                    <LoadingSpinner size="small" />
+                                    <span className="ml-1">Rejecting...</span>
+                                  </>
+                                ) : (
+                                  'Reject'
+                                )}
                               </button>
                             </>
                           )}
@@ -436,10 +468,20 @@ const AdminRequestManagement = () => {
                           {request.status === 'IN_PROGRESS' && (
                             <button
                               onClick={() => handleStatusUpdate(request.id, 'COMPLETED')}
-                              className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded transition-colors"
+                              disabled={buttonLoading[`${request.id}-completed`]}
+                              className="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded transition-colors"
                             >
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Complete
+                              {buttonLoading[`${request.id}-completed`] ? (
+                                <>
+                                  <LoadingSpinner size="small" />
+                                  <span className="ml-1">Completing...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Complete
+                                </>
+                              )}
                             </button>
                           )}
                         </div>
@@ -582,6 +624,18 @@ const AdminRequestManagement = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* Pickup Location Map */}
+                {(selectedRequest.pickupAddress || selectedRequest.address) && (
+                  <div>
+                    <h4 className="font-medium text-neutral-900 mb-3">Pickup Location</h4>
+                    <MapView 
+                      address={selectedRequest.pickupAddress || selectedRequest.address}
+                      title="E-Waste Pickup Location"
+                      className="w-full"
+                    />
+                  </div>
+                )}
 
                 {/* Images */}
                 {selectedRequest.imageUrls && selectedRequest.imageUrls.length > 0 && (

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MapPin, Calendar, Package, Info, User, Phone, Mail, Clock, Truck, Eye } from 'lucide-react';
 import LoadingSpinner from './common/LoadingSpinner';
 import ImageModal from './ImageModal';
+import MapView from './MapView';
 
 const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
   const [modalImage, setModalImage] = useState(null);
@@ -145,15 +146,17 @@ const DetailedRequestView = ({ request, pickupPerson, loading = false }) => {
 
         {/* Pickup Information */}
         <div className="space-y-6">
-          {/* Location */}
+          {/* Pickup Location */}
           <div>
             <h3 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
               <MapPin className="h-5 w-5 text-primary-600" />
               Pickup Location
             </h3>
-            <div className="bg-neutral-50 rounded-lg p-4">
-              <p className="text-neutral-700">{request.pickupAddress}</p>
-            </div>
+            <MapView 
+              address={request.pickupAddress}
+              title="E-Waste Pickup Location"
+              className="w-full"
+            />
           </div>
 
           {/* Schedule Information */}

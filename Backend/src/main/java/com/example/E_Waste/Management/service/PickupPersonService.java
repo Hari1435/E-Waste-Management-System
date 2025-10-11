@@ -210,13 +210,8 @@ public class PickupPersonService implements UserDetailsService {
         PickupPerson pickupPerson = pickupPersonRepository.findById(assignmentDto.getPickupPersonId())
                 .orElseThrow(() -> new RuntimeException("Pickup person not found"));
         
-        if (pickupPerson.getAvailabilityStatus() != PickupPerson.AvailabilityStatus.AVAILABLE) {
-            throw new RuntimeException("Pickup person is not available");
-        }
-        
-        if (pickupPerson.getCurrentAssignments() >= pickupPerson.getMaxAssignments()) {
-            throw new RuntimeException("Pickup person has reached maximum assignments");
-        }
+        // Admin can assign any active pickup person unlimited times
+        // No availability or assignment limit restrictions
         
         // Get the request
         EWasteRequest request = eWasteRequestRepository.findById(assignmentDto.getRequestId())
@@ -229,14 +224,11 @@ public class PickupPersonService implements UserDetailsService {
         request.setPickupPersonEmail(pickupPerson.getEmail());
         request.setAdminNotes(assignmentDto.getAdminNotes());
         
-        // Update pickup person assignment count
-        pickupPerson.setCurrentAssignments(pickupPerson.getCurrentAssignments() + 1);
-        if (pickupPerson.getCurrentAssignments() >= pickupPerson.getMaxAssignments()) {
-            pickupPerson.setAvailabilityStatus(PickupPerson.AvailabilityStatus.BUSY);
-        }
+        // No assignment count tracking - admin can assign unlimited requests
+        // Pickup person remains AVAILABLE for unlimited assignments
         
         eWasteRequestRepository.save(request);
-        pickupPersonRepository.save(pickupPerson);
+        // No need to update pickup person status or assignment count
         
         // Convert to response DTO using AdminRequestService
         return adminRequestService.getRequestById(request.getId());

@@ -35,8 +35,8 @@ public class AvailablePickupPersonDto {
         dto.setCurrentAssignments(pickupPerson.getCurrentAssignments());
         dto.setMaxAssignments(pickupPerson.getMaxAssignments());
         dto.setWorkingArea(pickupPerson.getWorkingArea());
-        dto.setAvailable(pickupPerson.getAvailabilityStatus() == PickupPerson.AvailabilityStatus.AVAILABLE 
-                        && pickupPerson.getCurrentAssignments() < pickupPerson.getMaxAssignments());
+        // Admin can assign any active pickup person unlimited times
+        dto.setAvailable(pickupPerson.getAvailabilityStatus() == PickupPerson.AvailabilityStatus.AVAILABLE);
         return dto;
     }
 }

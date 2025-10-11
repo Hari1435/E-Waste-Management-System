@@ -22,7 +22,7 @@ const PickupPersonSelector = ({ isOpen, onClose, onAssign, requestId, requestLoc
   const fetchAvailablePersons = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8080/api/pickup-persons/available', {
+      const response = await fetch('http://localhost:8080/api/pickup-persons', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -31,12 +31,14 @@ const PickupPersonSelector = ({ isOpen, onClose, onAssign, requestId, requestLoc
 
       if (response.ok) {
         const data = await response.json();
-        setAvailablePersons(data);
+        // Filter only ACTIVE pickup persons (remove any status restrictions)
+        const activePersons = data.filter(person => person.status === 'ACTIVE');
+        setAvailablePersons(activePersons);
       } else {
-        toast.error('Failed to fetch available pickup persons');
+        toast.error('Failed to fetch pickup persons');
       }
     } catch (error) {
-      console.error('Error fetching available persons:', error);
+      console.error('Error fetching pickup persons:', error);
       toast.error('Network error');
     }
   };
@@ -87,11 +89,12 @@ const PickupPersonSelector = ({ isOpen, onClose, onAssign, requestId, requestLoc
       case 'BUSY': return 'text-orange-600 bg-orange-100';
       case 'ON_BREAK': return 'text-yellow-600 bg-yellow-100';
       case 'OFF_DUTY': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 bg-gray-100';
+      default: return 'text-green-600 bg-green-100'; // Default to available styling
     }
   };
 
   const formatAvailabilityStatus = (status) => {
+    if (!status) return 'Available';
     return status.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
   };
 
@@ -177,19 +180,21 @@ const PickupPersonSelector = ({ isOpen, onClose, onAssign, requestId, requestLoc
                       </div>
                     )}
 
+                    {person.address && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-neutral-400" />
+                        <span className="text-neutral-600">{person.address}</span>
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-2">
                       <Award className="h-4 w-4 text-neutral-400" />
                       <span className="text-neutral-600">
-                        {person.currentAssignments}/{person.maxAssignments} assignments
+                        Available for unlimited assignments
                       </span>
                     </div>
                   </div>
 
-                  {!person.isAvailable && (
-                    <div className="mt-3 p-2 bg-yellow-50 rounded text-sm text-yellow-800">
-                      This person is currently not available for new assignments
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

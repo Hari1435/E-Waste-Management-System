@@ -348,11 +348,21 @@ const PickupPersonDashboard = () => {
                                   'bg-gray-600 hover:bg-gray-700'
                             }`}
                           >
-                            {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
-                            {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
-                            {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
-                            <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
-                            <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
+                            {updatingStatus === pickup.id ? (
+                              <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                <span className="hidden sm:inline">Processing...</span>
+                                <span className="sm:hidden">Loading...</span>
+                              </>
+                            ) : (
+                              <>
+                                {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
+                                {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
+                                {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
+                                <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
+                                <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
+                              </>
+                            )}
                           </button>
                         )}
                       </div>
@@ -652,11 +662,21 @@ const PickupPersonDashboard = () => {
                                   'bg-gray-600 hover:bg-gray-700'
                             }`}
                           >
-                            {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
-                            {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
-                            {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
-                            <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
-                            <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
+                            {updatingStatus === pickup.id ? (
+                              <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                <span className="hidden sm:inline">Processing...</span>
+                                <span className="sm:hidden">Loading...</span>
+                              </>
+                            ) : (
+                              <>
+                                {pickup.status === 'SCHEDULED' && <Truck className="h-4 w-4" />}
+                                {pickup.status === 'STARTED' && <Package className="h-4 w-4" />}
+                                {pickup.status === 'PICKED_UP' && <CheckCircle className="h-4 w-4" />}
+                                <span className="hidden sm:inline">{getNextStatus(pickup.status).fullLabel}</span>
+                                <span className="sm:hidden">{getNextStatus(pickup.status).label}</span>
+                              </>
+                            )}
                           </button>
                         )}
                       </div>

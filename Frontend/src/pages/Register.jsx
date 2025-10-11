@@ -16,7 +16,8 @@ import {
   CheckCircle,
   Clock,
   ArrowLeft,
-  Shield
+  Shield,
+  Sparkles
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import LocationAutocomplete from '../components/LocationAutocomplete';
@@ -31,6 +32,7 @@ const Register = () => {
   const [otpTimer, setOtpTimer] = useState(0);
   const [canResend, setCanResend] = useState(true);
   const [pickupAddress, setPickupAddress] = useState('');
+  const [serverError, setServerError] = useState('');
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
 
@@ -67,6 +69,8 @@ const Register = () => {
 
   const onSubmitForm = async (data) => {
     setLoading(true);
+    setServerError(''); // Clear any previous server errors
+    
     try {
       // Include the selected address in the form data
       const formDataWithAddress = {
@@ -86,10 +90,13 @@ const Register = () => {
         setCanResend(false);
         toast.success('OTP sent to your email!');
       } else {
+        // Handle specific server errors
+        setServerError(otpResult.message || 'Failed to send OTP');
         toast.error(otpResult.message || 'Failed to send OTP');
       }
     } catch (error) {
       console.error('OTP sending error:', error);
+      setServerError('Failed to send OTP. Please try again.');
       toast.error('Failed to send OTP. Please try again.');
     } finally {
       setLoading(false);
@@ -160,50 +167,121 @@ const Register = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Password strength checker
+  const getPasswordStrength = (password) => {
+    if (!password) return { score: 0, label: '', color: '' };
+    
+    let score = 0;
+    const checks = {
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+      number: /\d/.test(password),
+      special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+    };
+    
+    score = Object.values(checks).filter(Boolean).length;
+    
+    if (score === 0) return { score, label: '', color: '' };
+    if (score <= 2) return { score, label: 'Weak', color: 'text-red-400' };
+    if (score <= 3) return { score, label: 'Fair', color: 'text-yellow-400' };
+    if (score <= 4) return { score, label: 'Good', color: 'text-blue-400' };
+    return { score, label: 'Strong', color: 'text-green-400' };
+  };
+
   return (
-    <div className="min-h-screen auth-bg flex flex-col justify-center py-4 sm:py-8 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-lg">
-        <div className="flex justify-center">
-          <div className="p-3 sm:p-4 bg-gradient-to-br from-primary-700 to-primary-900 rounded-xl shadow-xl ring-4 ring-primary-200 ring-opacity-50">
-            <Recycle className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-          </div>
-        </div>
-        <h2 className="mt-4 sm:mt-6 text-center text-2xl sm:text-3xl font-bold text-primary-900">
-          {currentStep === 1 && 'Create your account'}
-          {currentStep === 2 && 'Verify your email'}
-          {currentStep === 3 && 'Account created!'}
-        </h2>
-        <p className="mt-2 text-center text-sm sm:text-base text-neutral-600 px-2">
-          {currentStep === 1 && (
-            <>
-              Or{' '}
-              <Link
-                to="/login"
-                className="font-medium text-primary-700 hover:text-primary-800"
-              >
-                sign in to existing account
-              </Link>
-            </>
-          )}
-          {currentStep === 2 && 'Enter the 6-digit code sent to your email'}
-          {currentStep === 3 && 'Welcome to E-Waste Management Portal!'}
-        </p>
+    <div className="min-h-screen bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 flex flex-col justify-center py-6 px-4 sm:py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0">
+        {/* Gradient Orbs */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-gradient-to-r from-primary-400/20 to-secondary-400/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-gradient-to-r from-secondary-400/20 to-accent-400/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-accent-400/10 to-primary-400/10 rounded-full blur-2xl animate-pulse" style={{animationDelay: '2s'}}></div>
       </div>
 
-      <div className="mt-6 sm:mt-8 mx-auto w-full max-w-sm sm:max-w-md lg:max-w-lg">
-        <div className="auth-card py-6 sm:py-8 px-4 sm:px-6 lg:px-10 rounded-xl">
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden">
+        {[...Array(15)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-2 h-2 bg-white/10 rounded-full animate-float"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          ></div>
+        ))}
+      </div>
+
+      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="flex justify-center">
+          <div className="relative p-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary-400/20 to-secondary-400/20 rounded-2xl"></div>
+            <Recycle className="relative h-8 w-8 text-white drop-shadow-lg animate-pulse" />
+          </div>
+        </div>
+        
+        <h2 className="mt-6 text-center text-3xl sm:text-4xl font-black text-white">
+          {currentStep === 1 && (
+            <span className="bg-gradient-to-r from-white via-green-100 to-white bg-clip-text text-transparent">
+              Join the Revolution! 🌱
+            </span>
+          )}
+          {currentStep === 2 && (
+            <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">
+              Verify Your Email 📧
+            </span>
+          )}
+          {currentStep === 3 && (
+            <span className="bg-gradient-to-r from-white via-green-100 to-white bg-clip-text text-transparent">
+              Welcome Aboard! 🎉
+            </span>
+          )}
+        </h2>
+        
+        <p className="mt-3 text-center text-lg text-white/80">
+          {currentStep === 1 && 'Create your eco-warrior account'}
+          {currentStep === 2 && 'Enter the 6-digit code sent to your email'}
+          {currentStep === 3 && 'Your journey to sustainability begins now!'}
+        </p>
+        
+        {currentStep === 1 && (
+          <div className="mt-4 flex justify-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white text-sm font-medium hover:bg-white/20 transition-all duration-300 shadow-lg"
+            >
+              <Shield className="h-4 w-4 mr-2" />
+              Already have an account?
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <div className="relative z-10 mt-8 mx-auto w-full max-w-md px-4 sm:px-0">
+        <div className="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl p-8">
+          {/* Glassmorphism overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl"></div>
           
           {/* Step 1: Registration Form */}
           {currentStep === 1 && (
-            <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit(onSubmitForm)}>
+            <form className="relative space-y-6" onSubmit={handleSubmit(onSubmitForm)}>
+              {/* Server Error Display */}
+              {serverError && (
+                <div className="bg-red-500/10 backdrop-blur-sm border border-red-500/20 rounded-lg p-3">
+                  <p className="text-sm text-red-300 text-center">{serverError}</p>
+                </div>
+              )}
               {/* Name Field */}
               <div>
-                <label htmlFor="name" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
+                <label htmlFor="name" className="block text-sm font-medium text-white/90 mb-2">
                   Full Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400" />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <User className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('name', {
@@ -214,50 +292,59 @@ const Register = () => {
                       }
                     })}
                     type="text"
-                    className="input-field pl-9 sm:pl-10 text-sm sm:text-base h-11 sm:h-12"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Enter your full name"
                   />
                 </div>
                 {errors.name && (
-                  <p className="mt-1 text-xs sm:text-sm text-red-600">{errors.name.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.name.message}</p>
                 )}
               </div>
 
               {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-white/90 mb-2">
                   Email address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400" />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Mail className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('email', {
                       required: 'Email is required',
                       pattern: {
-                        value: /^\S+@\S+$/i,
-                        message: 'Invalid email address'
+                        value: /^[a-zA-Z0-9._%+-]+@gmail\.com$/i,
+                        message: 'Please enter a valid Gmail address (e.g., user@gmail.com)'
+                      },
+                      validate: {
+                        noSpaces: value => !/\s/.test(value) || 'Email cannot contain spaces',
+                        lowercase: value => value === value.toLowerCase() || 'Email should be in lowercase',
+                        gmailOnly: value => value.toLowerCase().endsWith('@gmail.com') || 'Only Gmail addresses are allowed'
                       }
                     })}
                     type="email"
-                    className="input-field pl-9 sm:pl-10 text-sm sm:text-base h-11 sm:h-12"
-                    placeholder="Enter your email"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
+                    placeholder="Enter your Gmail address (e.g., user@gmail.com)"
+                    onChange={(e) => {
+                      // Clear server error when user starts typing
+                      if (serverError) setServerError('');
+                    }}
                   />
                 </div>
                 {errors.email && (
-                  <p className="mt-1 text-xs sm:text-sm text-red-600">{errors.email.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.email.message}</p>
                 )}
               </div>
 
               {/* Phone Field */}
               <div>
-                <label htmlFor="phone" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
+                <label htmlFor="phone" className="block text-sm font-medium text-white/90 mb-2">
                   Phone Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400" />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Phone className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('phone', {
@@ -268,56 +355,120 @@ const Register = () => {
                       }
                     })}
                     type="tel"
-                    className="input-field pl-9 sm:pl-10 text-sm sm:text-base h-11 sm:h-12"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
                     placeholder="Enter your phone number"
                   />
                 </div>
                 {errors.phone && (
-                  <p className="mt-1 text-xs sm:text-sm text-red-600">{errors.phone.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.phone.message}</p>
                 )}
               </div>
 
               {/* Password Field */}
               <div>
-                <label htmlFor="password" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-white/90 mb-2">
                   Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400" />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Lock className="h-5 w-5 text-green-400 drop-shadow-lg" />
                   </div>
                   <input
                     {...register('password', {
                       required: 'Password is required',
                       minLength: {
-                        value: 6,
-                        message: 'Password must be at least 6 characters'
+                        value: 8,
+                        message: 'Password must be at least 8 characters long'
+                      },
+                      validate: {
+                        hasUpperCase: value => /[A-Z]/.test(value) || 'Password must contain at least one uppercase letter',
+                        hasLowerCase: value => /[a-z]/.test(value) || 'Password must contain at least one lowercase letter',
+                        hasNumber: value => /\d/.test(value) || 'Password must contain at least one number',
+                        hasSpecialChar: value => /[!@#$%^&*(),.?":{}|<>]/.test(value) || 'Password must contain at least one special character (!@#$%^&*)'
                       }
                     })}
                     type={showPassword ? 'text' : 'password'}
-                    className="input-field pl-9 sm:pl-10 pr-10 sm:pr-12 text-sm sm:text-base h-11 sm:h-12"
-                    placeholder="Create a password"
+                    className="w-full pl-12 pr-12 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
+                    placeholder="Create a strong password"
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center z-10"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400 hover:text-neutral-600" />
+                      <EyeOff className="h-5 w-5 text-green-400 drop-shadow-lg hover:text-green-300 transition-colors" />
                     ) : (
-                      <Eye className="h-4 w-4 sm:h-5 sm:w-5 text-neutral-400 hover:text-neutral-600" />
+                      <Eye className="h-5 w-5 text-green-400 drop-shadow-lg hover:text-green-300 transition-colors" />
                     )}
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-xs sm:text-sm text-red-600">{errors.password.message}</p>
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.password.message}</p>
+                )}
+                
+                {/* Password Strength Indicator */}
+                {password && (
+                  <div className="mt-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-white/70">Password Strength:</span>
+                      <span className={`text-xs font-medium ${getPasswordStrength(password).color}`}>
+                        {getPasswordStrength(password).label}
+                      </span>
+                    </div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          getPasswordStrength(password).score <= 2 ? 'bg-red-400' :
+                          getPasswordStrength(password).score <= 3 ? 'bg-yellow-400' :
+                          getPasswordStrength(password).score <= 4 ? 'bg-blue-400' : 'bg-green-400'
+                        }`}
+                        style={{ width: `${(getPasswordStrength(password).score / 5) * 100}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Password Requirements */}
+                <div className="mt-2 text-xs text-white/70 bg-white/5 backdrop-blur-sm px-3 py-2 rounded-lg border border-white/10">
+                  <p className="font-medium mb-1">Password must contain:</p>
+                  <ul className="space-y-1">
+                    <li className={password && password.length >= 8 ? 'text-green-400' : ''}>• At least 8 characters</li>
+                    <li className={password && /[A-Z]/.test(password) ? 'text-green-400' : ''}>• One uppercase letter (A-Z)</li>
+                    <li className={password && /[a-z]/.test(password) ? 'text-green-400' : ''}>• One lowercase letter (a-z)</li>
+                    <li className={password && /\d/.test(password) ? 'text-green-400' : ''}>• One number (0-9)</li>
+                    <li className={password && /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'text-green-400' : ''}>• One special character (!@#$%^&*)</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Confirm Password Field */}
+              <div>
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-white/90 mb-2">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                    <Lock className="h-5 w-5 text-green-400 drop-shadow-lg" />
+                  </div>
+                  <input
+                    {...register('confirmPassword', {
+                      required: 'Please confirm your password',
+                      validate: value => value === password || 'Passwords do not match'
+                    })}
+                    type={showPassword ? 'text' : 'password'}
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300"
+                    placeholder="Confirm your password"
+                  />
+                </div>
+                {errors.confirmPassword && (
+                  <p className="mt-2 text-sm text-red-300 bg-red-500/10 backdrop-blur-sm px-3 py-1 rounded-lg border border-red-500/20">{errors.confirmPassword.message}</p>
                 )}
               </div>
 
               {/* Address Field with Autocomplete */}
               <div>
-                <label htmlFor="pickupAddress" className="block text-sm sm:text-base font-medium text-neutral-700 mb-1 sm:mb-2">
+                <label htmlFor="pickupAddress" className="block text-sm font-medium text-white/90 mb-2">
                   Address
                 </label>
                 <div>
@@ -343,12 +494,13 @@ const Register = () => {
               </div>
 
               {/* Submit Button */}
-              <div className="pt-2">
+              <div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed h-11 sm:h-12 flex items-center justify-center text-sm sm:text-base font-medium"
+                  className="group relative w-full bg-gradient-to-r from-white to-green-50 text-primary-800 hover:from-green-50 hover:to-white font-bold py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 flex justify-center items-center overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
                 >
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
                   {loading ? (
                     <div className="flex items-center justify-center">
                       <LoadingSpinner size="small" />
