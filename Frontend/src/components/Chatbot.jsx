@@ -95,8 +95,8 @@ const Chatbot = () => {
     let fallbackSuggestions = [];
 
     if (!isAuthenticated) {
-      // Visitor/New User Experience
-      initialMessage = `👋 **Welcome to EcoWaste Management Portal!**\n\nI'm here to help you get started with our e-waste recycling platform.\n\n**New here?** I can guide you through:\n• How to create an account\n• How to request e-waste pickup\n• Understanding our services\n• Finding pickup locations\n\nWhat would you like to know?`;
+      // Visitor/New User Experience - Enhanced
+      initialMessage = `👋 **Welcome to EcoWaste Management Portal!**\n\nI'm here to help you get started with our e-waste recycling platform.\n\n**New here?** I can guide you through:\n• 📝 How to create an account\n• 🚚 How to request e-waste pickup\n• 📱 What devices we accept\n• 💰 Our free services\n• 🔒 Data security & privacy\n• 📞 Contact information\n\n**Ready to make a difference?** Let's get started!`;
       fallbackSuggestions = [
         'How do I sign up?',
         'How to request pickup?',
@@ -214,23 +214,35 @@ const Chatbot = () => {
     const lowerMessage = userMessage.toLowerCase();
 
     if (!isAuthenticated) {
-      // Visitor responses
-      if (lowerMessage.includes('sign up') || lowerMessage.includes('register') || lowerMessage.includes('create account')) {
-        botResponse = `📝 **Creating Your Account**\n\n**Step 1**: Click the "Sign Up" button in the top navigation\n**Step 2**: Fill in your details (name, email, phone)\n**Step 3**: Verify your email address\n**Step 4**: Complete your profile\n\n**Ready to get started?** Click the button below to sign up now!`;
+      // Enhanced visitor responses with more comprehensive coverage
+      if (lowerMessage.includes('sign up') || lowerMessage.includes('register') || lowerMessage.includes('create account') || lowerMessage.includes('how do i sign up')) {
+        botResponse = `📝 **Creating Your Account**\n\n**Step 1**: Click the "Sign Up" button in the top navigation\n**Step 2**: Fill in your details (name, email, phone)\n**Step 3**: Verify your email address\n**Step 4**: Complete your profile\n\n**Benefits of signing up:**\n• Free e-waste pickup service\n• Track your requests\n• Secure data wiping\n• Environmental impact tracking\n\n**Ready to get started?** It takes just 2 minutes!`;
         messageType = 'FORM_ASSISTANCE';
         newSuggestions = ['How to request pickup?', 'What devices are accepted?', 'Is the service free?'];
-      } else if (lowerMessage.includes('login') || lowerMessage.includes('sign in')) {
-        botResponse = `🔐 **Logging In**\n\n**Step 1**: Click "Login" in the top navigation\n**Step 2**: Enter your registered email\n**Step 3**: Enter your password\n**Step 4**: Click "Sign In"\n\n**Forgot password?** Use the "Forgot Password" link on the login page.\n\n**Don't have an account yet?** Sign up first!`;
+      } else if (lowerMessage.includes('login') || lowerMessage.includes('sign in') || lowerMessage.includes('log in')) {
+        botResponse = `🔐 **Logging In**\n\n**Step 1**: Click "Login" in the top navigation\n**Step 2**: Enter your registered email\n**Step 3**: Enter your password\n**Step 4**: Click "Sign In"\n\n**Forgot password?** Use the "Forgot Password" link on the login page.\n\n**Don't have an account yet?** Sign up first to access our services!`;
         newSuggestions = ['How do I sign up?', 'Reset my password', 'Contact support'];
-      } else if (lowerMessage.includes('pickup') || lowerMessage.includes('request')) {
-        botResponse = `🚚 **How E-Waste Pickup Works**\n\n**Step 1**: Sign up for an account\n**Step 2**: Submit a pickup request with device details\n**Step 3**: Choose your preferred pickup date\n**Step 4**: Our team will collect your e-waste\n**Step 5**: Receive confirmation of proper disposal\n\n**It's completely FREE!** We handle everything for you.`;
-        newSuggestions = ['How do I sign up?', 'What devices are accepted?', 'Schedule requirements'];
-      } else if (lowerMessage.includes('device') || lowerMessage.includes('accept') || lowerMessage.includes('what')) {
-        botResponse = `📱 **Accepted E-Waste Devices**\n\n✅ **Mobile Phones & Tablets**\n✅ **Laptops & Computers**\n✅ **TVs & Monitors**\n✅ **Printers & Scanners**\n✅ **Gaming Consoles**\n✅ **Small Appliances**\n\n**Condition**: Working or non-working devices accepted!\n**Data**: We ensure secure data wiping if requested.`;
-        newSuggestions = ['How to request pickup?', 'Is data wiping secure?', 'Pickup process'];
-      } else {
-        botResponse = `🤔 I'd love to help you with that! As a visitor, I can assist you with:\n\n• **Getting Started**: How to sign up and create your account\n• **Understanding Services**: What we do and how it works\n• **Device Information**: What e-waste we accept\n• **Pickup Process**: How our free pickup service works\n\nWhat would you like to know more about?`;
+      } else if (lowerMessage.includes('pickup') || lowerMessage.includes('request') || lowerMessage.includes('how to request') || lowerMessage.includes('how does pickup work')) {
+        botResponse = `🚚 **How E-Waste Pickup Works**\n\n**Step 1**: Sign up for a free account\n**Step 2**: Submit a pickup request with device details\n**Step 3**: Choose your preferred pickup date & time\n**Step 4**: Our certified team collects your e-waste\n**Step 5**: Receive confirmation of proper disposal\n\n**✨ It's completely FREE!** We handle everything safely and securely.`;
+        newSuggestions = ['How do I sign up?', 'What devices are accepted?', 'Is data wiping secure?'];
+      } else if (lowerMessage.includes('device') || lowerMessage.includes('accept') || lowerMessage.includes('what devices') || lowerMessage.includes('what do you accept')) {
+        botResponse = `📱 **Accepted E-Waste Devices**\n\n✅ **Mobile Phones & Tablets**\n✅ **Laptops & Computers**\n✅ **TVs & Monitors**\n✅ **Printers & Scanners**\n✅ **Gaming Consoles**\n✅ **Small Appliances**\n✅ **Cables & Chargers**\n✅ **Audio Equipment**\n\n**Condition**: Working or non-working devices accepted!\n**Data**: Professional data wiping service included.`;
+        newSuggestions = ['How to request pickup?', 'Is data wiping secure?', 'How do I sign up?'];
+      } else if (lowerMessage.includes('free') || lowerMessage.includes('cost') || lowerMessage.includes('price') || lowerMessage.includes('charge') || lowerMessage.includes('is the service free')) {
+        botResponse = `💰 **Our Service is Completely FREE!**\n\n✅ **No pickup charges**\n✅ **No disposal fees**\n✅ **No hidden costs**\n✅ **Free data wiping service**\n✅ **Free environmental certificates**\n\n**Why free?** We're committed to making e-waste disposal accessible to everyone. Our mission is environmental protection, not profit!`;
+        newSuggestions = ['How do I sign up?', 'What devices are accepted?', 'How does pickup work?'];
+      } else if (lowerMessage.includes('data') || lowerMessage.includes('secure') || lowerMessage.includes('privacy') || lowerMessage.includes('personal information') || lowerMessage.includes('data wiping')) {
+        botResponse = `🔒 **Data Security & Privacy**\n\n**We take your data seriously:**\n• Professional data wiping services\n• Certified data destruction methods\n• Certificate of data destruction provided\n• GDPR compliant processes\n• Secure chain of custody\n\n**Before pickup**: We recommend backing up important data and performing a factory reset if possible.`;
+        newSuggestions = ['How to request pickup?', 'What devices are accepted?', 'How do I sign up?'];
+      } else if (lowerMessage.includes('contact') || lowerMessage.includes('support') || lowerMessage.includes('help') || lowerMessage.includes('phone') || lowerMessage.includes('email')) {
+        botResponse = `📞 **Contact & Support**\n\n**Email**: support@ecowasteportal.com\n**Phone**: +1 (555) 123-4567\n**Hours**: Monday - Friday, 9 AM - 6 PM\n\n**For immediate help**: Use this chatbot for quick answers!\n**For account issues**: Email us with your details\n**For pickup questions**: Call during business hours\n\n**Response time**: Usually within 24 hours`;
         newSuggestions = ['How do I sign up?', 'How to request pickup?', 'What devices are accepted?'];
+      } else if (lowerMessage.includes('environment') || lowerMessage.includes('impact') || lowerMessage.includes('recycling') || lowerMessage.includes('sustainability')) {
+        botResponse = `🌍 **Environmental Impact**\n\n**Why e-waste recycling matters:**\n• Prevents toxic materials from landfills\n• Recovers valuable metals and materials\n• Reduces need for new mining\n• Protects groundwater and soil\n\n**Your impact**: Every device you recycle helps create a cleaner, greener future!\n\n**Get started today** and make a difference!`;
+        newSuggestions = ['How do I sign up?', 'What devices are accepted?', 'How to request pickup?'];
+      } else {
+        botResponse = `🤔 I'd love to help you with that! As a visitor, I can assist you with:\n\n• 📝 **Getting Started**: How to sign up and create your account\n• 🚚 **Understanding Services**: What we do and how it works\n• 📱 **Device Information**: What e-waste we accept\n• 💰 **Pricing**: Our completely free services\n• 🔒 **Security**: Data protection and privacy\n• 📞 **Contact**: How to reach our support team\n\nWhat would you like to know more about?`;
+        newSuggestions = ['How do I sign up?', 'How to request pickup?', 'What devices are accepted?', 'Is the service free?'];
       }
     } else if (isPickupPerson) {
       // Pickup person responses

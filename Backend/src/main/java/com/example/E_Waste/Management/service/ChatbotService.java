@@ -75,10 +75,16 @@ public class ChatbotService {
     
     private ChatResponseDto generateResponse(String message, ChatSession session, Long userId) {
         String lowerMessage = message.toLowerCase().trim();
+        boolean isAnonymous = (userId == null);
         
         // Check for greetings first
         if (isGreeting(lowerMessage)) {
             return createGreetingResponse(session.getSessionId());
+        }
+        
+        // Handle anonymous user queries
+        if (isAnonymous) {
+            return handleAnonymousUserQuery(lowerMessage, session.getSessionId());
         }
         
         // Handle specific user intents based on exact message matching
@@ -156,20 +162,45 @@ public class ChatbotService {
     private ChatResponseDto createGreetingResponse(String sessionId) {
         ChatResponseDto response = new ChatResponseDto();
         response.setSessionId(sessionId);
-        response.setMessage("Hello! I'm your E-Waste Management assistant. I can help you with:\n\n" +
-                          "• Checking your request status\n" +
-                          "• Filling out e-waste request forms\n" +
-                          "• Navigating the system\n" +
-                          "• Answering questions about our services\n\n" +
-                          "How can I assist you today?");
+        
+        // Check if this is an anonymous user session
+        ChatSession session = chatSessionRepository.findBySessionId(sessionId).orElse(null);
+        boolean isAnonymous = (session == null || session.getUserId() == null);
+        
+        if (isAnonymous) {
+            response.setMessage("👋 **Welcome to EcoWaste Management Portal!**\n\n" +
+                              "I'm here to help you get started with our e-waste recycling platform.\n\n" +
+                              "**New here?** I can guide you through:\n" +
+                              "• How to create an account\n" +
+                              "• How to request e-waste pickup\n" +
+                              "• Understanding our services\n" +
+                              "• Finding pickup locations\n" +
+                              "• What devices we accept\n\n" +
+                              "What would you like to know?");
+            response.setSuggestions(Arrays.asList(
+                "How do I sign up?",
+                "How to request pickup?",
+                "What devices do you accept?",
+                "Is the service free?",
+                "How does pickup work?"
+            ));
+        } else {
+            response.setMessage("Hello! I'm your E-Waste Management assistant. I can help you with:\n\n" +
+                              "• Checking your request status\n" +
+                              "• Filling out e-waste request forms\n" +
+                              "• Navigating the system\n" +
+                              "• Answering questions about our services\n\n" +
+                              "How can I assist you today?");
+            response.setSuggestions(Arrays.asList(
+                "Check my request status",
+                "Help with new request",
+                "FAQ about pickup process",
+                "Navigation help"
+            ));
+        }
+        
         response.setMessageType(ChatMessage.MessageType.TEXT);
         response.setTimestamp(LocalDateTime.now());
-        response.setSuggestions(Arrays.asList(
-            "Check my request status",
-            "Help with new request",
-            "FAQ about pickup process",
-            "Navigation help"
-        ));
         return response;
     }
     
@@ -306,6 +337,123 @@ public class ChatbotService {
             "Contact support",
             "Submit request"
         ));
+        return response;
+    }
+    
+    private ChatResponseDto handleAnonymousUserQuery(String lowerMessage, String sessionId) {
+        ChatResponseDto response = new ChatResponseDto();
+        response.setSessionId(sessionId);
+        response.setMessageType(ChatMessage.MessageType.TEXT);
+        response.setTimestamp(LocalDateTime.now());
+        
+        // Sign up / Registration queries
+        if (lowerMessage.contains("sign up") || lowerMessage.contains("register") || 
+            lowerMessage.contains("create account") || lowerMessage.contains("how do i sign up")) {
+            response.setMessage("📝 **Creating Your Account**\n\n" +
+                              "**Step 1**: Click the \"Sign Up\" button in the top navigation\n" +
+                              "**Step 2**: Fill in your details (name, email, phone)\n" +
+                              "**Step 3**: Verify your email address\n" +
+                              "**Step 4**: Complete your profile\n\n" +
+                              "**Ready to get started?** Creating an account is free and takes just 2 minutes!");
+            response.setSuggestions(Arrays.asList("How to request pickup?", "What devices are accepted?", "Is the service free?"));
+            return response;
+        }
+        
+        // Login queries
+        if (lowerMessage.contains("login") || lowerMessage.contains("sign in") || lowerMessage.contains("log in")) {
+            response.setMessage("🔐 **Logging In**\n\n" +
+                              "**Step 1**: Click \"Login\" in the top navigation\n" +
+                              "**Step 2**: Enter your registered email\n" +
+                              "**Step 3**: Enter your password\n" +
+                              "**Step 4**: Click \"Sign In\"\n\n" +
+                              "**Forgot password?** Use the \"Forgot Password\" link on the login page.\n\n" +
+                              "**Don't have an account yet?** Sign up first!");
+            response.setSuggestions(Arrays.asList("How do I sign up?", "Reset my password", "Contact support"));
+            return response;
+        }
+        
+        // Pickup process queries
+        if (lowerMessage.contains("pickup") || lowerMessage.contains("request") || 
+            lowerMessage.contains("how to request") || lowerMessage.contains("how does pickup work")) {
+            response.setMessage("🚚 **How E-Waste Pickup Works**\n\n" +
+                              "**Step 1**: Sign up for an account\n" +
+                              "**Step 2**: Submit a pickup request with device details\n" +
+                              "**Step 3**: Choose your preferred pickup date\n" +
+                              "**Step 4**: Our team will collect your e-waste\n" +
+                              "**Step 5**: Receive confirmation of proper disposal\n\n" +
+                              "**It's completely FREE!** We handle everything for you.");
+            response.setSuggestions(Arrays.asList("How do I sign up?", "What devices are accepted?", "Schedule requirements"));
+            return response;
+        }
+        
+        // Device acceptance queries
+        if (lowerMessage.contains("device") || lowerMessage.contains("accept") || 
+            lowerMessage.contains("what devices") || lowerMessage.contains("what do you accept")) {
+            response.setMessage("📱 **Accepted E-Waste Devices**\n\n" +
+                              "✅ **Mobile Phones & Tablets**\n" +
+                              "✅ **Laptops & Computers**\n" +
+                              "✅ **TVs & Monitors**\n" +
+                              "✅ **Printers & Scanners**\n" +
+                              "✅ **Gaming Consoles**\n" +
+                              "✅ **Small Appliances**\n" +
+                              "✅ **Cables & Chargers**\n\n" +
+                              "**Condition**: Working or non-working devices accepted!\n" +
+                              "**Data**: We ensure secure data wiping if requested.");
+            response.setSuggestions(Arrays.asList("How to request pickup?", "Is data wiping secure?", "Pickup process"));
+            return response;
+        }
+        
+        // Cost/Free service queries
+        if (lowerMessage.contains("free") || lowerMessage.contains("cost") || 
+            lowerMessage.contains("price") || lowerMessage.contains("charge")) {
+            response.setMessage("💰 **Our Service is Completely FREE!**\n\n" +
+                              "✅ **No pickup charges**\n" +
+                              "✅ **No disposal fees**\n" +
+                              "✅ **No hidden costs**\n" +
+                              "✅ **Free data wiping service**\n\n" +
+                              "We're committed to making e-waste disposal accessible to everyone. " +
+                              "Our mission is environmental protection, not profit!");
+            response.setSuggestions(Arrays.asList("How do I sign up?", "What devices are accepted?", "How does pickup work?"));
+            return response;
+        }
+        
+        // Data security queries
+        if (lowerMessage.contains("data") || lowerMessage.contains("secure") || 
+            lowerMessage.contains("privacy") || lowerMessage.contains("personal information")) {
+            response.setMessage("🔒 **Data Security & Privacy**\n\n" +
+                              "**We take your data seriously:**\n" +
+                              "• Professional data wiping services\n" +
+                              "• Certified data destruction methods\n" +
+                              "• Certificate of data destruction provided\n" +
+                              "• GDPR compliant processes\n\n" +
+                              "**Before pickup**: We recommend backing up important data and performing a factory reset if possible.");
+            response.setSuggestions(Arrays.asList("How to request pickup?", "What devices are accepted?", "Pickup process"));
+            return response;
+        }
+        
+        // Contact/Support queries
+        if (lowerMessage.contains("contact") || lowerMessage.contains("support") || 
+            lowerMessage.contains("help") || lowerMessage.contains("phone") || lowerMessage.contains("email")) {
+            response.setMessage("📞 **Contact & Support**\n\n" +
+                              "**Email**: support@ecowasteportal.com\n" +
+                              "**Phone**: +1 (555) 123-4567\n" +
+                              "**Hours**: Monday - Friday, 9 AM - 6 PM\n\n" +
+                              "**For immediate help**: Use this chatbot for quick answers!\n" +
+                              "**For account issues**: Email us with your details\n" +
+                              "**For pickup questions**: Call during business hours");
+            response.setSuggestions(Arrays.asList("How do I sign up?", "How to request pickup?", "What devices are accepted?"));
+            return response;
+        }
+        
+        // Default response for anonymous users
+        response.setMessage("🤔 I'd love to help you with that! As a visitor, I can assist you with:\n\n" +
+                          "• **Getting Started**: How to sign up and create your account\n" +
+                          "• **Understanding Services**: What we do and how it works\n" +
+                          "• **Device Information**: What e-waste we accept\n" +
+                          "• **Pickup Process**: How our free pickup service works\n" +
+                          "• **Contact Information**: How to reach our support team\n\n" +
+                          "What would you like to know more about?");
+        response.setSuggestions(Arrays.asList("How do I sign up?", "How to request pickup?", "What devices are accepted?", "Is the service free?"));
         return response;
     }
     

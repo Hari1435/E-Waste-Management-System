@@ -39,25 +39,24 @@ const CertificateGenerator = ({ completedRequests, onClose }) => {
         throw new Error('Failed to generate canvas from certificate');
       }
 
-      // Create PDF in portrait orientation exactly as you requested
+      // Create PDF in landscape orientation to match the preview
       const pdf = new jsPDF({
-        orientation: 'portrait',
+        orientation: 'landscape',
         unit: 'mm',
         format: 'a4'
       });
 
-      // A4 portrait dimensions in mm
-      const pdfWidth = 210;
-      const pdfHeight = 297;
+      // A4 landscape dimensions in mm
+      const pdfWidth = 297;
+      const pdfHeight = 210;
 
-      // Certificate should be landscape (like preview) centered in portrait PDF
-      // Use generous size for good visibility while maintaining aspect ratio
-      const certWidth = 200; // Almost full width for better alignment
-      const certHeight = 140; // Maintain 4:3 ratio (800:600)
+      // Certificate fills most of the landscape page while maintaining aspect ratio
+      const certWidth = 280; // Almost full width for landscape
+      const certHeight = 190; // Maintain 4:3 ratio (800:600) scaled up
 
-      // Perfect mathematical center - exactly what you asked for
-      const x = (pdfWidth - certWidth) / 2;   // 20mm from left
-      const y = (pdfHeight - certHeight) / 2; // 84.75mm from top
+      // Center the certificate on the landscape page
+      const x = (pdfWidth - certWidth) / 2;   // Center horizontally
+      const y = (pdfHeight - certHeight) / 2; // Center vertically
 
       // Convert canvas to image and add to PDF
       const imgData = canvas.toDataURL('image/png', 1.0);
